@@ -6,9 +6,9 @@ import {
   CheckCircle2,
   Circle,
   PiggyBank,
-  Receipt,
   RotateCcw,
   Sparkles,
+  Trash2,
   Wallet,
 } from "lucide-react";
 
@@ -22,7 +22,7 @@ interface BudgetItem {
   paid: boolean;
 }
 
-const STORAGE_KEY = "khai_hub_budget_dec_2026_v2";
+const STORAGE_KEY = "khai_hub_budget_dec_2026_v3";
 
 const DEFAULT_ITEMS: BudgetItem[] = [
   // FIXED RECURRING
@@ -105,8 +105,8 @@ const DEFAULT_ITEMS: BudgetItem[] = [
     group: "variable",
     name: "Makanan & Minuman (Food)",
     category: "Food",
-    historyNote: "Trend Sep–Nov: RM 538 / RM 587 / RM 488 (24h) · ~RM 20/hari",
-    budget: 600.0,
+    historyNote: "Trend Sep–Nov penuh: RM 538 / RM 587 / RM 751.21 (~RM 20–25/hari)",
+    budget: 650.0,
     paid: false,
   },
   {
@@ -114,7 +114,7 @@ const DEFAULT_ITEMS: BudgetItem[] = [
     group: "variable",
     name: "Barang Dapur & Runcit (Groceries)",
     category: "Groceries",
-    historyNote: "Purata Jun–Okt: RM 354.62 · Nov (24h): RM 424.85",
+    historyNote: "Purata Jun–Okt: RM 354.62 · Nov penuh: RM 487.50",
     budget: 400.0,
     paid: false,
   },
@@ -123,7 +123,7 @@ const DEFAULT_ITEMS: BudgetItem[] = [
     group: "variable",
     name: "Minyak Kereta & Motor (Setel / Petronas)",
     category: "Fuel",
-    historyNote: "Trend Sep–Nov: RM 143 / RM 183 / RM 125 (~4x RM 40)",
+    historyNote: "Trend Sep–Nov penuh: RM 143 / RM 183 / RM 170 (~4x RM 40–45)",
     budget: 180.0,
     paid: false,
   },
@@ -132,8 +132,8 @@ const DEFAULT_ITEMS: BudgetItem[] = [
     group: "variable",
     name: "Kesihatan & Farmasi (Klinik / Watson's)",
     category: "Medical & Pharmacy",
-    historyNote: "Purata gabungan: ~RM 104/bln · Nov: RM 191.80",
-    budget: 120.0,
+    historyNote: "Nov penuh: RM 244.80 (Klinik RM 181 + Farmasi RM 63.80)",
+    budget: 150.0,
     paid: false,
   },
   {
@@ -141,17 +141,17 @@ const DEFAULT_ITEMS: BudgetItem[] = [
     group: "variable",
     name: "Tol & Parkir (Kad TNG)",
     category: "Toll & Parking",
-    historyNote: "Trend Sep–Nov: RM 41 / RM 81 / RM 23",
-    budget: 80.0,
+    historyNote: "Trend Sep–Nov penuh: RM 41 / RM 81 / RM 28.13",
+    budget: 60.0,
     paid: false,
   },
   {
     id: "var-household",
     group: "variable",
-    name: "Barangan Rumah (MR DIY / Eco Shop / Gas)",
+    name: "Barangan Rumah (MR DIY / Hardware / Gas)",
     category: "Household",
-    historyNote: "Konsisten Jul–Nov: RM 61 – RM 91/bln",
-    budget: 80.0,
+    historyNote: "Konsisten Jul–Nov: RM 61 – RM 115.18/bln",
+    budget: 100.0,
     paid: false,
   },
   {
@@ -159,7 +159,7 @@ const DEFAULT_ITEMS: BudgetItem[] = [
     group: "variable",
     name: "Pakaian / Sedekah / Dobi / Lain-lain",
     category: "Others",
-    historyNote: "Alter baju, Masjid Sembilang, dobi, alat tulis",
+    historyNote: "Masjid Sembilang, pakaian, dobi, alat tulis",
     budget: 100.0,
     paid: false,
   },
@@ -239,6 +239,10 @@ export function DecemberBudgetPanel() {
     );
   };
 
+  const removeItem = (id: string) => {
+    setItems((prev) => prev.filter((it) => it.id !== id));
+  };
+
   const resetDefaults = () => {
     setItems(DEFAULT_ITEMS);
   };
@@ -268,6 +272,7 @@ export function DecemberBudgetPanel() {
               <th className="py-2.5 px-3">Item / Kategori</th>
               <th className="py-2.5 px-3">Corak Sebenar (Jun–Nov 2026)</th>
               <th className="py-2.5 px-4 text-right w-40">Bajet Dis 2026 (RM)</th>
+              <th className="py-2.5 px-2 w-10 text-center"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#EFECE4]">
@@ -307,6 +312,16 @@ export function DecemberBudgetPanel() {
                     className="w-28 text-right font-mono font-semibold text-[#0C2340] bg-[#FAF8F4] border border-[#DCD7CC] rounded-md px-2 py-1 focus:outline-none focus:border-[#0C2340]"
                   />
                 </td>
+                <td className="py-2.5 px-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => removeItem(it.id)}
+                    title="Buang item ini daripada bajet"
+                    className="p-1 text-[#A9B5C4] hover:text-rose-600 rounded cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -317,16 +332,16 @@ export function DecemberBudgetPanel() {
 
   return (
     <div className="space-y-6">
-      {/* Top Info & Refund Notice */}
+      {/* Top Closing Status Banner */}
       <div className="bg-[#EBF5F0] border border-[#C8E6D7] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
           <Sparkles className="w-4 h-4 text-[#347A63] shrink-0 mt-0.5" />
           <div className="text-xs text-[#0C2340] space-y-0.5">
             <div className="font-bold">
-              Midjourney Dibatalkan &amp; Dijangka Refund (+RM 44.75 / USD 10.80)
+              Penutupan Nov 2026 Bersih — Baki Mula CIMB (1 Dis 2026): RM 2,314.95
             </div>
             <div className="text-[#347A63]">
-              Resit refund <span className="font-mono font-semibold">3985-4455-6212</span> (Invoice <span className="font-mono">Q4M6ULZ9-0001</span>) telah <strong>disahkan masuk ke CIMB (+RM 44.56) pada 27 Nov 2026</strong>. Midjourney telah dikeluarkan daripada bajet Disember.
+              Semua hutang Nov telah <strong>100% LUNAS</strong> (Nabihah RM 100, MK Venture RM 0.00, Simpanan +RM 700) &amp; Refund Midjourney (+RM 44.56) sudah masuk pada 27 Nov. Hanya <strong>Bil SPayLater Nov (RM 604.21, tamat 10 Dis)</strong> perlu dijelaskan.
             </div>
           </div>
         </div>
@@ -349,7 +364,7 @@ export function DecemberBudgetPanel() {
           </div>
           <div className="text-2xl font-bold text-[#0C2340] mt-1.5">{fmtRM(fixedTotal)}</div>
           <div className="text-[11px] text-[#536B85] mt-1">
-            {fixedItems.length} item (Loan Kereta, Keluarga, Bil &amp; 4 Langganan)
+            {fixedItems.length} item (Loan Kereta, SPayLater, Keluarga, Bil &amp; 4 Langganan)
           </div>
         </div>
 
@@ -360,18 +375,18 @@ export function DecemberBudgetPanel() {
           </div>
           <div className="text-2xl font-bold text-[#0C2340] mt-1.5">{fmtRM(variableTotal)}</div>
           <div className="text-[11px] text-[#536B85] mt-1">
-            Makan + Dapur RM 1,000 (~RM 230–250/minggu)
+            Makan + Dapur RM 1,050 (~RM 245/minggu)
           </div>
         </div>
 
         <div className="bg-white rounded-xl border border-[#DCD7CC] p-4">
           <div className="flex items-center justify-between text-xs text-[#536B85] font-medium">
-            <span>Pelarasan Khas Disember</span>
-            <Receipt className="w-4 h-4 text-[#B45309]" />
+            <span>Simpanan &amp; Tabung Disember</span>
+            <PiggyBank className="w-4 h-4 text-[#347A63]" />
           </div>
-          <div className="text-2xl font-bold text-[#B45309] mt-1.5">{fmtRM(specialTotal)}</div>
+          <div className="text-2xl font-bold text-[#347A63] mt-1.5">{fmtRM(specialTotal)}</div>
           <div className="text-[11px] text-[#536B85] mt-1">
-            Nabihah RM 100 + MK Venture RM 67.99
+            Tiada hutang tertunggak Nov • Sasaran simpanan pilihan
           </div>
         </div>
 
@@ -432,14 +447,15 @@ export function DecemberBudgetPanel() {
         "bg-[#EBF5F0] text-[#347A63] border-[#C8E6D7]"
       )}
 
-      {/* Group 3: Special One-Off */}
-      {renderGroupTable(
-        "3. Pelarasan Khas Sekali Sahaja (Disember 2026)",
-        "Selesaikan dua baki ini pada awal Disember untuk tutup semua rekod tertunggak 2026.",
-        specialItems,
-        specialTotal,
-        "bg-amber-50 text-[#B45309] border-amber-200"
-      )}
+      {/* Group 3: Savings / Optional */}
+      {specialItems.length > 0 &&
+        renderGroupTable(
+          "3. Simpanan & Peruntukan Khas (Disember 2026)",
+          "Semua hutang Nov (Nabihah, MK Venture & Simpanan) sudah 100% lunas. Gunakan ruang ini untuk sasaran simpanan Disember (atau buang jika tidak perlu).",
+          specialItems,
+          specialTotal,
+          "bg-[#EBF5F0] text-[#347A63] border-[#C8E6D7]"
+        )}
     </div>
   );
 }
