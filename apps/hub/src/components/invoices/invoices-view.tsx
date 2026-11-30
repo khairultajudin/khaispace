@@ -4,11 +4,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Building2,
   CheckCircle2,
+  Cloud,
   Download,
+  ExternalLink,
   FileCheck2,
   FileSpreadsheet,
   FileText,
   FolderArchive,
+  HardDrive,
   Plus,
   Printer,
   Receipt,
@@ -37,6 +40,12 @@ import {
 import { QuotationsTab } from "./quotations-tab";
 import { ExpenseVaultTab } from "./expense-vault-tab";
 import { LhdnReportsTab } from "./lhdn-reports-tab";
+import {
+  CloudSyncState,
+  GDRIVE_MK_VENTURE_LINKS,
+  loadInvoiceStoreFromSupabase,
+  saveInvoiceStoreToSupabase,
+} from "./receipt-vault-db";
 
 type SubTab =
   | "invoices"
@@ -82,6 +91,7 @@ function getDefaultStore(): InvoiceStore {
 
 export function InvoicesView() {
   const [store, setStore] = useState<InvoiceStore>(getDefaultStore);
+  const [cloudSync, setCloudSync] = useState<CloudSyncState>("checking");
   const [subTab, setSubTab] = useState<SubTab>("invoices");
   const [monthFilter, setMonthFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -107,26 +117,54 @@ export function InvoicesView() {
   ]);
 
   useEffect(() => {
+    let active = true;
+    const hydrate = (parsed: Partial<InvoiceStore>): InvoiceStore | null => {
+      if (parsed && Array.isArray(parsed.invoices) && parsed.invoices.length >= seedData.invoices.length) {
+        return {
+          customers: parsed.customers || (seedData.customers as Customer[]),
+          invoices: parsed.invoices,
+          items: parsed.items || (seedData.items as InvoiceItem[]),
+          expenses: parsed.expenses || (seedData.expenses as Expense[]),
+          quotations: Array.isArray(parsed.quotations) ? parsed.quotations : [],
+          lhdnProfile: parsed.lhdnProfile
+            ? { ...DEFAULT_LHDN_PROFILE, ...parsed.lhdnProfile }
+            : DEFAULT_LHDN_PROFILE,
+        };
+      }
+      return null;
+    };
+
+    // 1. Fast local cache hydration
     try {
       const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("khai_hub_mk_invoices_v2");
       if (saved) {
-        const parsed = JSON.parse(saved) as Partial<InvoiceStore>;
-        if (parsed && Array.isArray(parsed.invoices) && parsed.invoices.length >= seedData.invoices.length) {
-          setStore({
-            customers: parsed.customers || (seedData.customers as Customer[]),
-            invoices: parsed.invoices,
-            items: parsed.items || (seedData.items as InvoiceItem[]),
-            expenses: parsed.expenses || (seedData.expenses as Expense[]),
-            quotations: Array.isArray(parsed.quotations) ? parsed.quotations : [],
-            lhdnProfile: parsed.lhdnProfile
-              ? { ...DEFAULT_LHDN_PROFILE, ...parsed.lhdnProfile }
-              : DEFAULT_LHDN_PROFILE,
-          });
-        }
+        const localHydrated = hydrate(JSON.parse(saved) as Partial<InvoiceStore>);
+        if (localHydrated) setStore(localHydrated);
       }
     } catch {
       // fallback to seed
     }
+
+    // 2. Authoritative Supabase Cloud hydration
+    loadInvoiceStoreFromSupabase().then(({ store: remote, status }) => {
+      if (!active) return;
+      setCloudSync(status);
+      if (remote) {
+        const remoteHydrated = hydrate(remote);
+        if (remoteHydrated) {
+          setStore(remoteHydrated);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteHydrated));
+          } catch {
+            // ignore quota errors
+          }
+        }
+      }
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const persistStore = (next: InvoiceStore) => {
@@ -136,6 +174,10 @@ export function InvoicesView() {
     } catch {
       // ignore storage quota errors
     }
+    setCloudSync("saving");
+    saveInvoiceStoreToSupabase(next).then((status) => {
+      setCloudSync(status);
+    });
   };
 
   const customerMap = useMemo(
@@ -434,6 +476,27 @@ export function InvoicesView() {
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#EBF5F0] text-[#347A63] border border-[#C8E6D7] font-semibold">
                 CA0356505-U
               </span>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border font-medium ${
+                  cloudSync === "synced"
+                    ? "bg-[#EBF5F0] text-[#347A63] border-[#C8E6D7]"
+                    : cloudSync === "saving" || cloudSync === "checking"
+                    ? "bg-[#FAF8F4] text-[#536B85] border-[#DCD7CC]"
+                    : "bg-amber-50 text-amber-800 border-amber-200"
+                }`}
+                title="Status penyegerakan Supabase Cloud"
+              >
+                <Cloud className="w-3 h-3" />
+                {cloudSync === "synced"
+                  ? "Supabase Cloud"
+                  : cloudSync === "saving"
+                  ? "Menyimpan ke Cloud..."
+                  : cloudSync === "checking"
+                  ? "Menyemak Cloud..."
+                  : cloudSync === "needs_sql"
+                  ? "SQL Migrasi Diperlukan"
+                  : "Cache Setempat"}
+              </span>
             </div>
             <p className="text-xs text-[#536B85] mt-1">
               Rekod invois rasmi (format <span className="font-mono font-semibold text-[#0C2340]">INV26MMNNN</span>), kos operasi syarikat &amp; imbangan Khai ↔ MK Venture (Jan – 24 Nov 2026 diaudit 100%).
@@ -442,6 +505,17 @@ export function InvoicesView() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <a
+            href={GDRIVE_MK_VENTURE_LINKS.year2026}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD7CC] bg-[#FAF8F4] hover:bg-[#EFECE4] text-[#0C2340] text-xs font-medium transition-colors"
+            title="Buka arkib rasmi MK Venture 2026 di Google Drive"
+          >
+            <HardDrive className="w-3.5 h-3.5 text-[#347A63]" />
+            Google Drive 2026
+            <ExternalLink className="w-3 h-3 text-[#536B85]" />
+          </a>
           <a
             href="/invoices-2026/INVOICE_LIST_2026.csv"
             download="INVOICE_LIST_2026.csv"

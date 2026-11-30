@@ -3,21 +3,25 @@
 import React, { useMemo, useState } from "react";
 import {
   CheckCircle2,
+  Cloud,
   Download,
+  ExternalLink,
   Eye,
   FileUp,
   FolderArchive,
+  HardDrive,
   Plus,
   Trash2,
   X,
 } from "lucide-react";
 import { Expense, fmtDate, fmtRM } from "./types";
 import {
+  GDRIVE_MK_VENTURE_LINKS,
   StoredReceiptFile,
   deleteReceiptFile,
-  fileToDataUrl,
   getReceiptFile,
-  saveReceiptFile,
+  isSupabaseReceiptId,
+  uploadReceiptFile,
 } from "./receipt-vault-db";
 
 interface ExpenseVaultTabProps {
@@ -51,6 +55,7 @@ export function ExpenseVaultTab({
   const [previewFile, setPreviewFile] = useState<{ exp: Expense; file: StoredReceiptFile } | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const [vaultNotice, setVaultNotice] = useState<string | null>(null);
 
   // Add Expense form state
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -75,18 +80,13 @@ export function ExpenseVaultTab({
       return;
     }
     setUploadingId(exp.id);
+    setVaultNotice(null);
     try {
-      const dataUrl = await fileToDataUrl(file);
-      const fileId = `rcp-file-${exp.id}-${Date.now()}`;
-      await saveReceiptFile({
-        id: fileId,
-        name: file.name,
-        type: file.type || "application/octet-stream",
-        size: file.size,
-        dataUrl,
-        uploadedAt: new Date().toISOString(),
-      });
-      onAttachReceipt(exp.id, { id: fileId, name: file.name, type: file.type });
+      const uploaded = await uploadReceiptFile(exp.id, file);
+      if (uploaded.notice) {
+        setVaultNotice(uploaded.notice);
+      }
+      onAttachReceipt(exp.id, { id: uploaded.id, name: uploaded.name, type: uploaded.type });
     } catch (err) {
       alert(`Gagal menyimpan resit: ${String(err)}`);
     } finally {
@@ -96,9 +96,12 @@ export function ExpenseVaultTab({
 
   const handleViewReceipt = async (exp: Expense) => {
     if (!exp.receipt_file_id) return;
-    const stored = await getReceiptFile(exp.receipt_file_id);
+    const stored = await getReceiptFile(exp.receipt_file_id, {
+      name: exp.receipt_file_name,
+      type: exp.receipt_file_type,
+    });
     if (!stored) {
-      alert("Fail resit tidak ditemui dalam storan pelayar ini. Sila muat naik semula.");
+      alert("Fail resit tidak ditemui di Supabase Storage atau pelayar ini. Sila muat naik semula.");
       return;
     }
     setPreviewFile({ exp, file: stored });
@@ -124,17 +127,11 @@ export function ExpenseVaultTab({
 
     let receiptMeta: { id?: string; name?: string; type?: string } = {};
     if (pendingFile) {
-      const dataUrl = await fileToDataUrl(pendingFile);
-      const fileId = `rcp-file-${expId}-${Date.now()}`;
-      await saveReceiptFile({
-        id: fileId,
-        name: pendingFile.name,
-        type: pendingFile.type || "application/octet-stream",
-        size: pendingFile.size,
-        dataUrl,
-        uploadedAt: new Date().toISOString(),
-      });
-      receiptMeta = { id: fileId, name: pendingFile.name, type: pendingFile.type };
+      const uploaded = await uploadReceiptFile(expId, pendingFile);
+      if (uploaded.notice) {
+        setVaultNotice(uploaded.notice);
+      }
+      receiptMeta = { id: uploaded.id, name: uploaded.name, type: uploaded.type };
     }
 
     onAddExpense({
@@ -169,11 +166,16 @@ export function ExpenseVaultTab({
           </div>
           <div className="text-xs">
             <div className="font-bold text-[#0C2340]">
-              Peti Resit Perbelanjaan (Audit LHDN 7 Tahun — Seksyen 82 ACP 1967)
+              Peti Resit Perbelanjaan (Supabase Cloud + Arkib Google Drive 7 Tahun — ACP 1967)
             </div>
             <div className="text-[#536B85] mt-0.5">
-              Muat naik resit PDF / JPG / PNG terus ke setiap rekod perbelanjaan. Disimpan secara setempat dalam storan pelayar (IndexedDB, sehingga 10 MB/fail).
+              Muat naik resit PDF / JPG / PNG terus ke <span className="font-semibold text-[#0C2340]">Supabase Storage</span> (sehingga 10 MB/fail) tanpa simpan di PC, dan rujuk arkib rasmi di Google Drive.
             </div>
+            {vaultNotice && (
+              <div className="mt-1.5 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1 inline-block">
+                {vaultNotice}
+              </div>
+            )}
             <div className="mt-2 flex items-center gap-3">
               <div className="w-40 h-2 rounded-full bg-[#E5E0D5] overflow-hidden">
                 <div
@@ -188,14 +190,26 @@ export function ExpenseVaultTab({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0C2340] hover:bg-[#17365D] text-white text-xs font-semibold cursor-pointer shrink-0"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Tambah Kos &amp; Resit
-        </button>
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <a
+            href={GDRIVE_MK_VENTURE_LINKS.expenses2026}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD7CC] bg-white hover:bg-[#EFECE4] text-[#0C2340] text-xs font-semibold transition-colors"
+          >
+            <HardDrive className="w-3.5 h-3.5 text-[#347A63]" />
+            Drive: 04_Resit_Perbelanjaan
+            <ExternalLink className="w-3 h-3 text-[#536B85]" />
+          </a>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0C2340] hover:bg-[#17365D] text-white text-xs font-semibold cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Tambah Kos &amp; Resit
+          </button>
+        </div>
       </div>
 
       {/* Expense Table with Receipt Upload/Preview */}
@@ -235,8 +249,17 @@ export function ExpenseVaultTab({
                   {exp.receipt_file_id ? (
                     <div className="inline-flex items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#347A63] bg-[#EBF5F0] border border-[#C8E6D7] px-2 py-0.5 rounded-full">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Ada Resit
+                        {isSupabaseReceiptId(exp.receipt_file_id) ? (
+                          <>
+                            <Cloud className="w-3 h-3" />
+                            Cloud
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="w-3 h-3" />
+                            Ada Resit
+                          </>
+                        )}
                       </span>
                       <button
                         type="button"
