@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -22,7 +22,7 @@ interface BudgetItem {
   paid: boolean;
 }
 
-const STORAGE_KEY = "khai_hub_budget_dec_2026_v1";
+const STORAGE_KEY = "khai_hub_budget_dec_2026_v2";
 
 const DEFAULT_ITEMS: BudgetItem[] = [
   // FIXED RECURRING
@@ -54,12 +54,12 @@ const DEFAULT_ITEMS: BudgetItem[] = [
     paid: false,
   },
   {
-    id: "fix-spaylater-lefant",
+    id: "fix-spaylater-nov",
     group: "fixed",
-    name: "Ansuran SPayLater — Lefant Robot Vacuum (5/6)",
+    name: "Bil SPayLater Nov (Tamat 10 Dis 2026)",
     category: "Loans / SPayLater",
-    historyNote: "Ansuran ke-5/6 (tamat Jan 2027)",
-    budget: 97.66,
+    historyNote: "Lefant 97.66 + Cytron 379.66 & 33.71 + HotRC 82.28 + ZUS 10.90 (Bil 617.31 − Refund EPS Mcb 13.10)",
+    budget: 604.21,
     paid: false,
   },
   {
@@ -164,32 +164,14 @@ const DEFAULT_ITEMS: BudgetItem[] = [
     paid: false,
   },
 
-  // SPECIAL ONE-OFF DEC 2026
+  // SPECIAL ONE-OFF DEC 2026 (Semua hutang Nov: Nabihah RM 100, MK Venture RM 67.99 & Simpanan RM 200 telah LUNAS 30 Nov 2026)
   {
-    id: "spc-nabihah",
+    id: "spc-savings-dec",
     group: "special",
-    name: "Bayar Balik Pinjaman Nabihah (Mak & Ayah Nov)",
-    category: "Pelarasan Keluarga",
-    historyNote: "Pinjaman tunai RM 100 pada Nov 2026",
-    budget: 100.0,
-    paid: false,
-  },
-  {
-    id: "spc-mk-venture",
-    group: "special",
-    name: "Pelarasan Bersih kepada MK Venture",
-    category: "Pelarasan Syarikat",
-    historyNote: "Baki bersih setakat 24 Nov 2026 (termasuk claim DeepSeek RM 8.87)",
-    budget: 67.99,
-    paid: false,
-  },
-  {
-    id: "spc-spaylater-extra",
-    group: "special",
-    name: "Baki Bil SPayLater Nov (Unpaid — isi jumlah jika ada)",
-    category: "SPayLater",
-    historyNote: "Selain ansuran Lefant RM 97.66 di atas",
-    budget: 0.0,
+    name: "Simpanan / Tabung Kecemasan Disember (Pilihan)",
+    category: "Simpanan",
+    historyNote: "Nabihah (RM 100), MK Venture (RM 67.99) & Simpanan (RM 700) sudah 100% LUNAS pada Nov 2026",
+    budget: 200.0,
     paid: false,
   },
 ];
