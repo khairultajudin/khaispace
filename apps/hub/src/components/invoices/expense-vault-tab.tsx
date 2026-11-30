@@ -10,24 +10,37 @@ import {
   FileUp,
   FolderArchive,
   HardDrive,
+  Link2,
   Plus,
+  RefreshCw,
+  Settings2,
   Trash2,
   X,
 } from "lucide-react";
-import { Expense, fmtDate, fmtRM } from "./types";
+import { DriveSyncConfig, Expense, fmtDate, fmtRM } from "./types";
 import {
+  DriveRemoteFile,
   GDRIVE_MK_VENTURE_LINKS,
+  GDRIVE_PREFIX,
   StoredReceiptFile,
   deleteReceiptFile,
   getReceiptFile,
+  isGoogleDriveReceiptId,
   isSupabaseReceiptId,
+  listGoogleDriveExpenseFiles,
+  pushFileToGoogleDrive,
   uploadReceiptFile,
 } from "./receipt-vault-db";
 
 interface ExpenseVaultTabProps {
   expenses: Expense[];
   filteredExpenses: Expense[];
-  onAttachReceipt: (expenseId: string, meta: { id: string; name: string; type: string }) => void;
+  driveSync?: DriveSyncConfig;
+  onUpdateDriveSync: (config: DriveSyncConfig) => void;
+  onAttachReceipt: (
+    expenseId: string,
+    meta: { id: string; name: string; type: string; driveFileId?: string; driveWebUrl?: string }
+  ) => void;
   onRemoveReceipt: (expenseId: string) => void;
   onAddExpense: (exp: Expense) => void;
 }
@@ -48,14 +61,39 @@ const EXPENSE_CATEGORIES = [
 export function ExpenseVaultTab({
   expenses,
   filteredExpenses,
+  driveSync,
+  onUpdateDriveSync,
   onAttachReceipt,
   onRemoveReceipt,
   onAddExpense,
 }: ExpenseVaultTabProps) {
   const [previewFile, setPreviewFile] = useState<{ exp: Expense; file: StoredReceiptFile } | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showDriveConfig, setShowDriveConfig] = useState(false);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [vaultNotice, setVaultNotice] = useState<string | null>(null);
+
+  // Two-way Google Drive sync state
+  const [webhookInput, setWebhookInput] = useState(driveSync?.webhookUrl || "");
+  const [tokenInput, setTokenInput] = useState(driveSync?.syncToken || "");
+  const [driveFiles, setDriveFiles] = useState<DriveRemoteFile[]>([]);
+  const [loadingDrive, setLoadingDrive] = useState(false);
+  const [driveError, setDriveError] = useState<string | null>(null);
+  const [linkTargetByDriveId, setLinkTargetByDriveId] = useState<Record<string, string>>({});
+  const [pendingDriveFile, setPendingDriveFile] = useState<DriveRemoteFile | null>(null);
+
+  const isDriveConfigured = Boolean(driveSync?.webhookUrl?.trim() && driveSync?.syncToken?.trim());
+
+  const linkedDriveIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of expenses) {
+      if (e.drive_file_id) set.add(e.drive_file_id);
+      if (e.receipt_file_id && isGoogleDriveReceiptId(e.receipt_file_id)) {
+        set.add(e.receipt_file_id.slice(GDRIVE_PREFIX.length));
+      }
+    }
+    return set;
+  }, [expenses]);
 
   // Add Expense form state
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -83,10 +121,32 @@ export function ExpenseVaultTab({
     setVaultNotice(null);
     try {
       const uploaded = await uploadReceiptFile(exp.id, file);
-      if (uploaded.notice) {
-        setVaultNotice(uploaded.notice);
+      let driveFileId: string | undefined;
+      let driveWebUrl: string | undefined;
+      const notices: string[] = [];
+      if (uploaded.notice) notices.push(uploaded.notice);
+
+      if (isDriveConfigured && driveSync) {
+        const safeRecipient = exp.recipient_name.replace(/[^a-zA-Z0-9 _-]/g, "").slice(0, 40).trim();
+        const driveName = `${exp.expense_date} - ${safeRecipient || exp.expense_number} - ${file.name}`;
+        const driveRes = await pushFileToGoogleDrive(driveSync, file, driveName);
+        if (driveRes.ok && driveRes.fileId) {
+          driveFileId = driveRes.fileId;
+          driveWebUrl = driveRes.webViewLink;
+          notices.push("Auto-sync ke Google Drive berjaya.");
+        } else if (driveRes.error) {
+          notices.push(`Supabase berjaya, tetapi sync Drive gagal: ${driveRes.error}`);
+        }
       }
-      onAttachReceipt(exp.id, { id: uploaded.id, name: uploaded.name, type: uploaded.type });
+
+      if (notices.length > 0) setVaultNotice(notices.join(" "));
+      onAttachReceipt(exp.id, {
+        id: uploaded.id,
+        name: uploaded.name,
+        type: uploaded.type,
+        driveFileId,
+        driveWebUrl,
+      });
     } catch (err) {
       alert(`Gagal menyimpan resit: ${String(err)}`);
     } finally {
@@ -94,14 +154,62 @@ export function ExpenseVaultTab({
     }
   };
 
+  const handleSaveDriveConfig = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdateDriveSync({
+      webhookUrl: webhookInput.trim(),
+      syncToken: tokenInput.trim(),
+    });
+    setVaultNotice("Tetapan Auto-Sync Google Drive disimpan ke Supabase Cloud.");
+    setShowDriveConfig(false);
+  };
+
+  const handleFetchDriveFiles = async () => {
+    if (!driveSync || !isDriveConfigured) {
+      setShowDriveConfig(true);
+      return;
+    }
+    setLoadingDrive(true);
+    setDriveError(null);
+    const res = await listGoogleDriveExpenseFiles(driveSync);
+    setLoadingDrive(false);
+    if (!res.ok) {
+      setDriveError(res.error || "Gagal membaca Google Drive.");
+      return;
+    }
+    setDriveFiles(res.files);
+  };
+
+  const handleLinkDriveFileToExpense = (df: DriveRemoteFile) => {
+    const targetExpId = linkTargetByDriveId[df.id];
+    if (!targetExpId) return;
+    onAttachReceipt(targetExpId, {
+      id: `${GDRIVE_PREFIX}${df.id}`,
+      name: df.name,
+      type: df.mimeType,
+      driveFileId: df.id,
+      driveWebUrl: df.webViewLink,
+    });
+    setVaultNotice(`Resit "${df.name}" dari Google Drive telah dipautkan ke rekod kos.`);
+  };
+
+  const handleCreateExpenseFromDrive = (df: DriveRemoteFile) => {
+    setPendingDriveFile(df);
+    setPendingFile(null);
+    setRecipient(df.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").slice(0, 60));
+    setDesc(`Diimport dari Google Drive (${df.name})`);
+    setShowAddModal(true);
+  };
+
   const handleViewReceipt = async (exp: Expense) => {
     if (!exp.receipt_file_id) return;
     const stored = await getReceiptFile(exp.receipt_file_id, {
       name: exp.receipt_file_name,
       type: exp.receipt_file_type,
+      driveWebUrl: exp.drive_web_url,
     });
     if (!stored) {
-      alert("Fail resit tidak ditemui di Supabase Storage atau pelayar ini. Sila muat naik semula.");
+      alert("Fail resit tidak ditemui di Supabase Storage / Google Drive. Sila muat naik semula.");
       return;
     }
     setPreviewFile({ exp, file: stored });
@@ -109,7 +217,7 @@ export function ExpenseVaultTab({
 
   const handleDeleteReceipt = async (exp: Expense) => {
     if (exp.receipt_file_id) {
-      await deleteReceiptFile(exp.receipt_file_id).catch(() => {});
+      await deleteReceiptFile(exp.receipt_file_id).catch(() => { });
     }
     onRemoveReceipt(exp.id);
   };
@@ -125,13 +233,48 @@ export function ExpenseVaultTab({
     const expId = `exp-${Date.now()}`;
     const expNo = `EXP${yy}${mm}${String(nextSeq).padStart(3, "0")}`;
 
-    let receiptMeta: { id?: string; name?: string; type?: string } = {};
-    if (pendingFile) {
+    let receiptMeta: {
+      id?: string;
+      name?: string;
+      type?: string;
+      driveFileId?: string;
+      driveWebUrl?: string;
+    } = {};
+
+    if (pendingDriveFile) {
+      receiptMeta = {
+        id: `${GDRIVE_PREFIX}${pendingDriveFile.id}`,
+        name: pendingDriveFile.name,
+        type: pendingDriveFile.mimeType,
+        driveFileId: pendingDriveFile.id,
+        driveWebUrl: pendingDriveFile.webViewLink,
+      };
+    } else if (pendingFile) {
       const uploaded = await uploadReceiptFile(expId, pendingFile);
+      let driveFileId: string | undefined;
+      let driveWebUrl: string | undefined;
+      if (isDriveConfigured && driveSync) {
+        const safeRecipient = recipient.trim().replace(/[^a-zA-Z0-9 _-]/g, "").slice(0, 40);
+        const driveRes = await pushFileToGoogleDrive(
+          driveSync,
+          pendingFile,
+          `${expDate} - ${safeRecipient || expNo} - ${pendingFile.name}`
+        );
+        if (driveRes.ok && driveRes.fileId) {
+          driveFileId = driveRes.fileId;
+          driveWebUrl = driveRes.webViewLink;
+        }
+      }
       if (uploaded.notice) {
         setVaultNotice(uploaded.notice);
       }
-      receiptMeta = { id: uploaded.id, name: uploaded.name, type: uploaded.type };
+      receiptMeta = {
+        id: uploaded.id,
+        name: uploaded.name,
+        type: uploaded.type,
+        driveFileId,
+        driveWebUrl,
+      };
     }
 
     onAddExpense({
@@ -146,6 +289,8 @@ export function ExpenseVaultTab({
       receipt_file_id: receiptMeta.id,
       receipt_file_name: receiptMeta.name,
       receipt_file_type: receiptMeta.type,
+      drive_file_id: receiptMeta.driveFileId,
+      drive_web_url: receiptMeta.driveWebUrl,
       tax_deductible: taxDeductible,
     });
 
@@ -154,6 +299,7 @@ export function ExpenseVaultTab({
     setAmount("");
     setDesc("");
     setPendingFile(null);
+    setPendingDriveFile(null);
   };
 
   return (
@@ -191,6 +337,28 @@ export function ExpenseVaultTab({
         </div>
 
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            type="button"
+            onClick={handleFetchDriveFiles}
+            disabled={loadingDrive}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#C8E6D7] bg-[#EBF5F0] hover:bg-[#DCF0E6] text-[#347A63] text-xs font-semibold cursor-pointer transition-colors disabled:opacity-60"
+            title="Tarik senarai resit yang dimuat naik ke Google Drive 04_Resit_Perbelanjaan"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loadingDrive ? "animate-spin" : ""}`} />
+            {loadingDrive ? "Menyegerak..." : "Segerak dari Drive"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setWebhookInput(driveSync?.webhookUrl || "");
+              setTokenInput(driveSync?.syncToken || "");
+              setShowDriveConfig((v) => !v);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD7CC] bg-white hover:bg-[#EFECE4] text-[#0C2340] text-xs font-semibold cursor-pointer transition-colors"
+          >
+            <Settings2 className="w-3.5 h-3.5 text-[#536B85]" />
+            {isDriveConfigured ? "Auto-Sync Aktif" : "Setup Auto-Sync"}
+          </button>
           <a
             href={GDRIVE_MK_VENTURE_LINKS.expenses2026}
             target="_blank"
@@ -198,12 +366,15 @@ export function ExpenseVaultTab({
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD7CC] bg-white hover:bg-[#EFECE4] text-[#0C2340] text-xs font-semibold transition-colors"
           >
             <HardDrive className="w-3.5 h-3.5 text-[#347A63]" />
-            Drive: 04_Resit_Perbelanjaan
+            Drive
             <ExternalLink className="w-3 h-3 text-[#536B85]" />
           </a>
           <button
             type="button"
-            onClick={() => setShowAddModal(true)}
+            onClick={() => {
+              setPendingDriveFile(null);
+              setShowAddModal(true);
+            }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0C2340] hover:bg-[#17365D] text-white text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -211,6 +382,167 @@ export function ExpenseVaultTab({
           </button>
         </div>
       </div>
+
+      {/* Two-Way Google Drive Auto-Sync Settings */}
+      {showDriveConfig && (
+        <form
+          onSubmit={handleSaveDriveConfig}
+          className="mx-4 p-4 rounded-xl border border-[#DCD7CC] bg-white space-y-3 text-xs"
+        >
+          <div className="flex items-center justify-between">
+            <div className="font-bold text-[#0C2340]">
+              Tetapan Auto-Sync 2-Hala Google Drive (Apps Script Web App)
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowDriveConfig(false)}
+              className="text-[#536B85] hover:text-[#0C2340] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <p className="text-[#536B85]">
+            Tampal Web App URL (`/exec`) dan Token Rahsia daripada skrip <code className="font-mono bg-[#FAF8F4] px-1 rounded">mk_venture_drive_sync.gs</code>. Disimpan selamat dalam Supabase peribadi anda.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-[#0C2340] mb-1">Apps Script Web App URL</label>
+              <input
+                type="url"
+                required
+                placeholder="https://script.google.com/macros/s/.../exec"
+                value={webhookInput}
+                onChange={(e) => setWebhookInput(e.target.value)}
+                className="w-full px-2.5 py-2 rounded-lg border border-[#DCD7CC] font-mono text-[11px]"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-[#0C2340] mb-1">Token Rahsia (SYNC_TOKEN)</label>
+              <input
+                type="password"
+                required
+                placeholder="Token yang anda tetapkan dalam skrip"
+                value={tokenInput}
+                onChange={(e) => setTokenInput(e.target.value)}
+                className="w-full px-2.5 py-2 rounded-lg border border-[#DCD7CC] font-mono text-[11px]"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowDriveConfig(false)}
+              className="px-3 py-1.5 rounded-lg border border-[#DCD7CC] text-[#536B85] cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="px-3.5 py-1.5 rounded-lg bg-[#0C2340] text-white font-semibold cursor-pointer"
+            >
+              Simpan Tetapan
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Google Drive Inbox (Files uploaded directly to Drive -> import/link to Hub) */}
+      {(driveError || driveFiles.length > 0) && (
+        <div className="mx-4 p-4 rounded-xl border border-[#C8E6D7] bg-[#F7FBF9] space-y-3 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div className="font-bold text-[#0C2340] flex items-center gap-1.5">
+              <HardDrive className="w-4 h-4 text-[#347A63]" />
+              Fail dalam Google Drive (04_Resit_Perbelanjaan) — {driveFiles.length} fail
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setDriveFiles([]);
+                setDriveError(null);
+              }}
+              className="text-[#536B85] hover:text-[#0C2340] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {driveError && (
+            <div className="text-rose-700 bg-rose-50 border border-rose-200 rounded px-3 py-2">
+              {driveError}
+            </div>
+          )}
+          {driveFiles.length > 0 && (
+            <div className="divide-y divide-[#DCECE4] bg-white rounded-lg border border-[#DCECE4]">
+              {driveFiles.map((df) => {
+                const alreadyLinked = linkedDriveIds.has(df.id);
+                return (
+                  <div
+                    key={df.id}
+                    className="p-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <a
+                        href={df.webViewLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#0C2340] hover:underline truncate block"
+                      >
+                        {df.name}
+                      </a>
+                      <div className="text-[11px] text-[#536B85]">
+                        {(df.size / 1024).toFixed(0)} KB • Kemas kini {fmtDate(df.updatedAt.slice(0, 10))}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                      {alreadyLinked ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#347A63] bg-[#EBF5F0] border border-[#C8E6D7] px-2 py-0.5 rounded-full">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Sudah di Hub
+                        </span>
+                      ) : (
+                        <>
+                          <select
+                            value={linkTargetByDriveId[df.id] || ""}
+                            onChange={(e) =>
+                              setLinkTargetByDriveId((prev) => ({ ...prev, [df.id]: e.target.value }))
+                            }
+                            className="px-2 py-1 rounded border border-[#DCD7CC] text-[11px] max-w-[200px]"
+                          >
+                            <option value="">Pilih rekod kos...</option>
+                            {expenses
+                              .filter((e) => !e.receipt_file_id)
+                              .map((e) => (
+                                <option key={e.id} value={e.id}>
+                                  {fmtDate(e.expense_date)} • {e.recipient_name} ({fmtRM(e.amount)})
+                                </option>
+                              ))}
+                          </select>
+                          <button
+                            type="button"
+                            disabled={!linkTargetByDriveId[df.id]}
+                            onClick={() => handleLinkDriveFileToExpense(df)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#347A63] hover:bg-[#2A6350] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-40"
+                          >
+                            <Link2 className="w-3 h-3" />
+                            Pautkan
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCreateExpenseFromDrive(df)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#0C2340] text-[#0C2340] hover:bg-[#FAF8F4] text-[11px] font-semibold cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                            Cipta Rekod Kos
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Expense Table with Receipt Upload/Preview */}
       <div className="overflow-x-auto">
@@ -249,10 +581,15 @@ export function ExpenseVaultTab({
                   {exp.receipt_file_id ? (
                     <div className="inline-flex items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#347A63] bg-[#EBF5F0] border border-[#C8E6D7] px-2 py-0.5 rounded-full">
-                        {isSupabaseReceiptId(exp.receipt_file_id) ? (
+                        {isGoogleDriveReceiptId(exp.receipt_file_id) ? (
+                          <>
+                            <HardDrive className="w-3 h-3" />
+                            Drive
+                          </>
+                        ) : isSupabaseReceiptId(exp.receipt_file_id) ? (
                           <>
                             <Cloud className="w-3 h-3" />
-                            Cloud
+                            {exp.drive_file_id ? "Cloud + Drive" : "Cloud"}
                           </>
                         ) : (
                           <>
@@ -405,12 +742,25 @@ export function ExpenseVaultTab({
               </div>
               <div>
                 <label className="block font-semibold text-[#0C2340] mb-1">Lampirkan Resit (PDF / Gambar)</label>
-                <input
-                  type="file"
-                  accept="image/*,.pdf"
-                  onChange={(e) => setPendingFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-[#536B85]"
-                />
+                {pendingDriveFile ? (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#EBF5F0] border border-[#C8E6D7] text-[#347A63]">
+                    <span className="truncate font-semibold">Drive: {pendingDriveFile.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setPendingDriveFile(null)}
+                      className="text-xs underline shrink-0 cursor-pointer"
+                    >
+                      Tukar
+                    </button>
+                  </div>
+                ) : (
+                  <input
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={(e) => setPendingFile(e.target.files?.[0] || null)}
+                    className="w-full text-xs text-[#536B85]"
+                  />
+                )}
               </div>
             </div>
             <div className="px-5 py-3.5 bg-[#FAF8F4] border-t border-[#DCD7CC] flex justify-end gap-2">
@@ -444,14 +794,27 @@ export function ExpenseVaultTab({
                 <div className="text-[#536B85]">{previewFile.file.name}</div>
               </div>
               <div className="flex items-center gap-2">
-                <a
-                  href={previewFile.file.dataUrl}
-                  download={previewFile.file.name}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0C2340] text-white text-xs font-semibold"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Muat Turun
-                </a>
+                {previewFile.file.webViewLink && (
+                  <a
+                    href={previewFile.file.webViewLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DCD7CC] bg-white text-[#0C2340] text-xs font-semibold"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Buka di Drive
+                  </a>
+                )}
+                {previewFile.file.storage !== "gdrive" && (
+                  <a
+                    href={previewFile.file.dataUrl}
+                    download={previewFile.file.name}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0C2340] text-white text-xs font-semibold"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Muat Turun
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={() => setPreviewFile(null)}
@@ -462,7 +825,7 @@ export function ExpenseVaultTab({
               </div>
             </div>
             <div className="p-4 bg-slate-100 max-h-[75vh] overflow-auto flex justify-center">
-              {previewFile.file.type.includes("pdf") ? (
+              {previewFile.file.storage === "gdrive" || previewFile.file.type.includes("pdf") ? (
                 <iframe
                   src={previewFile.file.dataUrl}
                   title={previewFile.file.name}

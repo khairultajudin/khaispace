@@ -3,7 +3,7 @@
 // Fallback: Browser IndexedDB (offline / pre-migration safety net)
 
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { InvoiceStore } from "./types";
+import type { DriveSyncConfig, InvoiceStore } from "./types";
 
 const DB_NAME = "khai_hub_expense_receipts_db";
 const STORE_NAME = "receipt_files";
@@ -12,6 +12,7 @@ const DB_VERSION = 1;
 export const SUPABASE_RECEIPT_BUCKET = "mk-venture-receipts";
 export const SUPABASE_STORE_TABLE = "mk_venture_store";
 export const SUPABASE_PREFIX = "sb:";
+export const GDRIVE_PREFIX = "gd:";
 
 export const GDRIVE_MK_VENTURE_LINKS = {
   root: "https://drive.google.com/drive/folders/1r3wRuyHBTtBnlm_iAzPty56-LJI7dyEg",
@@ -29,9 +30,22 @@ export interface StoredReceiptFile {
   name: string;
   type: string;
   size: number;
-  dataUrl: string; // Signed HTTPS URL (Supabase) or data: URL (IndexedDB)
+  dataUrl: string; // Signed HTTPS URL (Supabase), Drive preview URL, or data: URL (IndexedDB)
   uploadedAt: string;
-  storage?: "supabase" | "local";
+  storage?: "supabase" | "gdrive" | "local";
+  webViewLink?: string;
+}
+
+export interface DriveRemoteFile {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+  updatedAt: string;
+  webViewLink: string;
+  previewUrl: string;
+  downloadUrl: string;
 }
 
 export interface UploadReceiptResult {
@@ -39,11 +53,17 @@ export interface UploadReceiptResult {
   name: string;
   type: string;
   storage: "supabase" | "local";
+  driveFileId?: string;
+  driveWebUrl?: string;
   notice?: string;
 }
 
 export function isSupabaseReceiptId(id?: string): boolean {
   return Boolean(id && id.startsWith(SUPABASE_PREFIX));
+}
+
+export function isGoogleDriveReceiptId(id?: string): boolean {
+  return Boolean(id && id.startsWith(GDRIVE_PREFIX));
 }
 
 function sanitizeFileName(name: string): string {
@@ -155,8 +175,26 @@ export async function uploadReceiptFile(
 
 export async function getReceiptFile(
   id: string,
-  fallbackMeta?: { name?: string; type?: string }
+  fallbackMeta?: { name?: string; type?: string; driveWebUrl?: string }
 ): Promise<StoredReceiptFile | null> {
+  if (isGoogleDriveReceiptId(id)) {
+    const driveId = id.slice(GDRIVE_PREFIX.length);
+    const inferredName = fallbackMeta?.name || "resit-google-drive";
+    const inferredType =
+      fallbackMeta?.type ||
+      (inferredName.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg");
+    return {
+      id,
+      name: inferredName,
+      type: inferredType,
+      size: 0,
+      dataUrl: `https://drive.google.com/file/d/${driveId}/preview`,
+      webViewLink: fallbackMeta?.driveWebUrl || `https://drive.google.com/file/d/${driveId}/view`,
+      uploadedAt: new Date().toISOString(),
+      storage: "gdrive",
+    };
+  }
+
   if (isSupabaseReceiptId(id)) {
     const storagePath = id.slice(SUPABASE_PREFIX.length);
     try {
@@ -204,6 +242,11 @@ export async function getReceiptFile(
 }
 
 export async function deleteReceiptFile(id: string): Promise<void> {
+  if (isGoogleDriveReceiptId(id)) {
+    // Keep original file safe in Google Drive 7-year archive; only unlink from Hub record
+    return;
+  }
+
   if (isSupabaseReceiptId(id)) {
     const storagePath = id.slice(SUPABASE_PREFIX.length);
     const supabase = getSupabaseBrowserClient();
@@ -311,5 +354,79 @@ export async function saveInvoiceStoreToSupabase(
     return "synced";
   } catch {
     return "local_only";
+  }
+}
+
+// --- Two-Way Google Drive Sync via Apps Script Web App ---
+
+export async function pushFileToGoogleDrive(
+  config: DriveSyncConfig,
+  file: File,
+  customFileName?: string
+): Promise<{ ok: boolean; fileId?: string; webViewLink?: string; error?: string }> {
+  const url = config.webhookUrl?.trim();
+  const token = config.syncToken?.trim();
+  if (!url || !token) {
+    return { ok: false, error: "Tetapan Google Drive Auto-Sync belum diisi." };
+  }
+  try {
+    const dataUrl = await fileToDataUrl(file);
+    const commaIdx = dataUrl.indexOf(",");
+    const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+
+    // Use text/plain to avoid CORS preflight (OPTIONS) on Google Apps Script Web Apps
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        token,
+        action: "upload",
+        fileName: customFileName || file.name,
+        mimeType: file.type || "application/octet-stream",
+        base64,
+      }),
+    });
+
+    const data = (await res.json()) as {
+      ok?: boolean;
+      fileId?: string;
+      webViewLink?: string;
+      error?: string;
+    };
+
+    if (!data.ok || !data.fileId) {
+      return { ok: false, error: data.error || "Gagal muat naik ke Google Drive." };
+    }
+    return { ok: true, fileId: data.fileId, webViewLink: data.webViewLink };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
+export async function listGoogleDriveExpenseFiles(
+  config: DriveSyncConfig
+): Promise<{ ok: boolean; files: DriveRemoteFile[]; error?: string }> {
+  const url = config.webhookUrl?.trim();
+  const token = config.syncToken?.trim();
+  if (!url || !token) {
+    return { ok: false, files: [], error: "Sila masukkan Web App URL & Token terlebih dahulu." };
+  }
+  try {
+    const sep = url.includes("?") ? "&" : "?";
+    const res = await fetch(
+      `${url}${sep}action=list&token=${encodeURIComponent(token)}`,
+      { method: "GET" }
+    );
+    const data = (await res.json()) as {
+      ok?: boolean;
+      files?: DriveRemoteFile[];
+      error?: string;
+    };
+    if (!data.ok) {
+      return { ok: false, files: [], error: data.error || "Gagal membaca folder Google Drive." };
+    }
+    return { ok: true, files: Array.isArray(data.files) ? data.files : [] };
+  } catch (err) {
+    return { ok: false, files: [], error: String(err) };
   }
 }

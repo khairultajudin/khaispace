@@ -27,6 +27,7 @@ import seedData from "../../data/mk-venture-invoices-2026.json";
 import {
   Customer,
   DEFAULT_LHDN_PROFILE,
+  DriveSyncConfig,
   Expense,
   Invoice,
   InvoiceItem,
@@ -129,6 +130,7 @@ export function InvoicesView() {
           lhdnProfile: parsed.lhdnProfile
             ? { ...DEFAULT_LHDN_PROFILE, ...parsed.lhdnProfile }
             : DEFAULT_LHDN_PROFILE,
+          driveSync: parsed.driveSync,
         };
       }
       return null;
@@ -413,13 +415,20 @@ export function InvoicesView() {
 
   const handleAttachExpenseReceipt = (
     expenseId: string,
-    meta: { id: string; name: string; type: string }
+    meta: { id: string; name: string; type: string; driveFileId?: string; driveWebUrl?: string }
   ) => {
     persistStore({
       ...store,
       expenses: store.expenses.map((e) =>
         e.id === expenseId
-          ? { ...e, receipt_file_id: meta.id, receipt_file_name: meta.name, receipt_file_type: meta.type }
+          ? {
+              ...e,
+              receipt_file_id: meta.id,
+              receipt_file_name: meta.name,
+              receipt_file_type: meta.type,
+              drive_file_id: meta.driveFileId ?? e.drive_file_id,
+              drive_web_url: meta.driveWebUrl ?? e.drive_web_url,
+            }
           : e
       ),
     });
@@ -430,9 +439,23 @@ export function InvoicesView() {
       ...store,
       expenses: store.expenses.map((e) =>
         e.id === expenseId
-          ? { ...e, receipt_file_id: undefined, receipt_file_name: undefined, receipt_file_type: undefined }
+          ? {
+              ...e,
+              receipt_file_id: undefined,
+              receipt_file_name: undefined,
+              receipt_file_type: undefined,
+              drive_file_id: undefined,
+              drive_web_url: undefined,
+            }
           : e
       ),
+    });
+  };
+
+  const handleUpdateDriveSync = (config: DriveSyncConfig) => {
+    persistStore({
+      ...store,
+      driveSync: config,
     });
   };
 
@@ -868,6 +891,8 @@ export function InvoicesView() {
           <ExpenseVaultTab
             expenses={store.expenses}
             filteredExpenses={filteredExpenses}
+            driveSync={store.driveSync}
+            onUpdateDriveSync={handleUpdateDriveSync}
             onAttachReceipt={handleAttachExpenseReceipt}
             onRemoveReceipt={handleRemoveExpenseReceipt}
             onAddExpense={handleAddExpense}

@@ -76,7 +76,14 @@ export interface Expense {
   receipt_file_id?: string;
   receipt_file_name?: string;
   receipt_file_type?: string;
+  drive_file_id?: string;
+  drive_web_url?: string;
   tax_deductible?: boolean;
+}
+
+export interface DriveSyncConfig {
+  webhookUrl: string;
+  syncToken: string;
 }
 
 export interface LhdnProfile {
@@ -102,6 +109,7 @@ export interface InvoiceStore {
   expenses: Expense[];
   quotations: Quotation[];
   lhdnProfile: LhdnProfile;
+  driveSync?: DriveSyncConfig;
 }
 
 export const DEFAULT_LHDN_PROFILE: LhdnProfile = {
