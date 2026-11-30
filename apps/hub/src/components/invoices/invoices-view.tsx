@@ -434,6 +434,36 @@ export function InvoicesView() {
     });
   };
 
+  const handleAttachExpenseReceiptsBatch = (
+    entries: Array<{
+      expenseId: string;
+      id: string;
+      name: string;
+      type: string;
+      driveFileId?: string;
+      driveWebUrl?: string;
+    }>
+  ) => {
+    if (entries.length === 0) return;
+    const byId = new Map(entries.map((item) => [item.expenseId, item]));
+    persistStore({
+      ...store,
+      expenses: store.expenses.map((e) => {
+        const m = byId.get(e.id);
+        return m
+          ? {
+              ...e,
+              receipt_file_id: m.id,
+              receipt_file_name: m.name,
+              receipt_file_type: m.type,
+              drive_file_id: m.driveFileId ?? e.drive_file_id,
+              drive_web_url: m.driveWebUrl ?? e.drive_web_url,
+            }
+          : e;
+      }),
+    });
+  };
+
   const handleRemoveExpenseReceipt = (expenseId: string) => {
     persistStore({
       ...store,
@@ -894,6 +924,7 @@ export function InvoicesView() {
             driveSync={store.driveSync}
             onUpdateDriveSync={handleUpdateDriveSync}
             onAttachReceipt={handleAttachExpenseReceipt}
+            onAttachReceiptsBatch={handleAttachExpenseReceiptsBatch}
             onRemoveReceipt={handleRemoveExpenseReceipt}
             onAddExpense={handleAddExpense}
           />
