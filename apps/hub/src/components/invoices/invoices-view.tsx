@@ -567,7 +567,7 @@ export function InvoicesView() {
               </span>
             </div>
             <p className="text-xs text-[#536B85] mt-1">
-              Rekod invois rasmi (format <span className="font-mono font-semibold text-[#0C2340]">INV26MMNNN</span>), kos operasi syarikat &amp; imbangan Khai ↔ MK Venture (Jan – 24 Nov 2026 diaudit 100%).
+              Rekod invois rasmi (format <span className="font-mono font-semibold text-[#0C2340]">INV26MMNNN</span>), kos operasi syarikat &amp; imbangan Khai ↔ MK Venture (Jan – 30 Nov 2026 diaudit 100%).
             </p>
           </div>
         </div>
@@ -612,7 +612,7 @@ export function InvoicesView() {
           </div>
           <div className="text-2xl font-bold text-[#0C2340] mt-1.5">{fmtRM(totalRevenue)}</div>
           <div className="text-[11px] text-[#347A63] mt-1 font-medium">
-            {store.invoices.length} invois • 100% dibayar (Jan–24 Nov)
+            {store.invoices.length} invois • 100% dibayar (Jan–30 Nov)
           </div>
         </div>
 
@@ -634,18 +634,18 @@ export function InvoicesView() {
           </div>
           <div className="text-2xl font-bold text-[#347A63] mt-1.5">{fmtRM(netProfitAfterRefunds)}</div>
           <div className="text-[11px] text-[#536B85] mt-1">
-            Anggaran Baki M2U 24 Nov: RM 788.33 (Tabung MAE lunas)
+            Baki M2U 30 Nov: RM 846.32 (Imbangan &amp; Tabung MAE lunas)
           </div>
         </div>
 
         <div className="bg-white rounded-xl border border-[#DCD7CC] p-4">
           <div className="flex items-center justify-between text-xs text-[#536B85] font-medium">
             <span>Imbangan Khai ↔ MK</span>
-            <Scale className="w-4 h-4 text-[#B45309]" />
+            <Scale className="w-4 h-4 text-[#347A63]" />
           </div>
-          <div className="text-2xl font-bold text-[#B45309] mt-1.5">-RM 67.99</div>
-          <div className="text-[11px] text-[#536B85] mt-1">
-            Claim RM 458.16 − Pulang RM 526.15
+          <div className="text-2xl font-bold text-[#347A63] mt-1.5">RM 0.00</div>
+          <div className="text-[11px] text-[#347A63] mt-1 font-medium">
+            100% Lunas 30 Nov (Claim RM 458.16 &amp; Pulang RM 526.15)
           </div>
         </div>
       </div>
@@ -1040,12 +1040,12 @@ export function InvoicesView() {
 
             <div className="rounded-lg border border-[#0C2340] bg-[#0C2340] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <div className="font-bold text-sm">Imbangan Bersih Muktamad (Setakat 24 Nov 2026)</div>
+                <div className="font-bold text-sm">Imbangan Bersih Muktamad (Tutup Akaun 30 Nov 2026 — LUNAS)</div>
                 <div className="text-slate-300 text-[11px]">
-                  Selepas claim Cytron #533938 (RM 88.00) dibayar pada 24-Nov, parkir Panaxis (RM 5.00) direkod, dan claim DeepSeek API Hermes (19-Nov, RM 8.87) ditambah, Khai perlu bayar baki bersih RM 67.99 kepada MK Venture. Tabung MAE (RM 300 + RM 50) sudah 100% dikeluarkan semula ke M2U.
+                  Semua 7 item Khai → MK Venture (RM 526.15) dan 5 tuntutan MK Venture → Khai (RM 458.16) telah dipindahkan satu persatu pada 30-Nov-2026. Tabung MAE (RM 300 + RM 50) juga telah dikeluarkan sepenuhnya ke M2U. Baki akaun M2U MK Venture pada 30 Nov 2026: RM 846.32.
                 </div>
               </div>
-              <div className="text-xl font-bold font-mono text-amber-300 shrink-0">-RM 67.99</div>
+              <div className="text-xl font-bold font-mono text-emerald-300 shrink-0">RM 0.00 ✓</div>
             </div>
           </div>
         )}
