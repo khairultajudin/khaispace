@@ -1010,30 +1010,30 @@ export function InvoicesView() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="rounded-lg border border-[#C8E6D7] bg-[#EBF5F0]/50 p-4 space-y-2">
                 <div className="font-bold text-sm text-[#0C2340] flex justify-between">
-                  <span>MK Venture → Khai (Pending Claims)</span>
-                  <span className="text-[#347A63]">RM 458.16</span>
+                  <span>MK Venture → Khai (Semua Tuntutan — LUNAS)</span>
+                  <span className="text-[#347A63]">RM 458.16 ✓</span>
                 </div>
                 <ul className="space-y-1.5 text-[#536B85]">
                   <li className="flex justify-between line-through opacity-60"><span>06-Jul • Cytron #533938 (2x PETG) — LUNAS 24-Nov</span><span className="font-mono">RM 88.00</span></li>
-                  <li className="flex justify-between"><span>22-Jul • Sign House Advertising (Cop Company)</span><span className="font-mono text-[#0C2340]">RM 40.00</span></li>
-                  <li className="flex justify-between"><span>29-Sep • Cytron #551142 (Maker ESP32)</span><span className="font-mono text-[#0C2340]">RM 70.24</span></li>
-                  <li className="flex justify-between"><span>29-Oct • SPayLater Okt (3D Printer Parts)</span><span className="font-mono text-[#0C2340]">RM 170.35</span></li>
-                  <li className="flex justify-between"><span>29-Oct • SPayLater Okt (Creality PLA x6)</span><span className="font-mono text-[#0C2340]">RM 168.70</span></li>
-                  <li className="flex justify-between"><span>19-Nov • DeepSeek API USD 2.12 (Hermes — CIMB Khai)</span><span className="font-mono text-[#0C2340]">RM 8.87</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>22-Jul • Sign House Advertising (Cop Company) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 40.00</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>29-Sep • Cytron #551142 (Maker ESP32) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 70.24</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>29-Oct • SPayLater Okt (3D Printer Parts) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 170.35</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>29-Oct • SPayLater Okt (Creality PLA x6) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 168.70</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>19-Nov • DeepSeek API USD 2.12 (Hermes — CIMB Khai) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 8.87</span></li>
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-[#DCD7CC] bg-[#FAF8F4] p-4 space-y-2">
+              <div className="rounded-lg border border-[#C8E6D7] bg-[#EBF5F0]/50 p-4 space-y-2">
                 <div className="font-bold text-sm text-[#0C2340] flex justify-between">
-                  <span>Khai → MK Venture (Pelanggan / Refund / Pulang)</span>
-                  <span className="text-[#B45309]">RM 526.15</span>
+                  <span>Khai → MK Venture (Pelanggan / Refund / Pulang — LUNAS)</span>
+                  <span className="text-[#347A63]">RM 526.15 ✓</span>
                 </div>
                 <ul className="space-y-1.5 text-[#536B85]">
-                  <li className="flex justify-between"><span>Pelanggan di CIMB Khai (Ahmad Solehin RM8 + Clean Green RM31.50 + M. Ihsan RM20)</span><span className="font-mono text-[#0C2340]">RM 59.50</span></li>
-                  <li className="flex justify-between"><span>09-Oct • Refund Shipping Cytron SO-552817</span><span className="font-mono text-[#0C2340]">RM 105.00</span></li>
-                  <li className="flex justify-between"><span>29-Oct • Refund TM Unifi (bil 21-Sep)</span><span className="font-mono text-[#0C2340]">RM 78.15</span></li>
-                  <li className="flex justify-between"><span>Sep &amp; Okt • Pulang Komisen (RM200) + Transport (RM50)</span><span className="font-mono text-[#0C2340]">RM 250.00</span></li>
-                  <li className="flex justify-between"><span>Apr, Mei &amp; Nov • Drawings Peribadi M2U (9.50 + 10.90 + 8.10 + 5.00)</span><span className="font-mono text-[#0C2340]">RM 33.50</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>Pelanggan di CIMB Khai (Solehin RM8 + Clean Green RM31.50 + Ihsan RM20) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 59.50</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>09-Oct • Refund Shipping Cytron SO-552817 — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 105.00</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>29-Oct • Refund TM Unifi (bil 21-Sep) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 78.15</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>Sep &amp; Okt • Pulang Komisen (RM200) + Transport (RM50) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 250.00</span></li>
+                  <li className="flex justify-between line-through opacity-75"><span>Apr, Mei &amp; Nov • Drawings Peribadi M2U (9.50 + 10.90 + 8.10 + 5.00) — LUNAS 30-Nov</span><span className="font-mono text-[#347A63]">RM 33.50</span></li>
                 </ul>
               </div>
             </div>

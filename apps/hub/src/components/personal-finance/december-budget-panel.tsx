@@ -326,7 +326,7 @@ export function DecemberBudgetPanel() {
               Midjourney Dibatalkan &amp; Dijangka Refund (+RM 44.75 / USD 10.80)
             </div>
             <div className="text-[#347A63]">
-              Resit refund <span className="font-mono font-semibold">3985-4455-6212</span> (Invoice <span className="font-mono">Q4M6ULZ9-0001</span>) bertarikh 24 Nov 2026 — semak kredit masuk ke Mastercard 5880 (CIMB) dalam 5–10 hari (29 Nov – 4 Dis). Midjourney telah dikeluarkan daripada bajet Disember.
+              Resit refund <span className="font-mono font-semibold">3985-4455-6212</span> (Invoice <span className="font-mono">Q4M6ULZ9-0001</span>) telah <strong>disahkan masuk ke CIMB (+RM 44.56) pada 27 Nov 2026</strong>. Midjourney telah dikeluarkan daripada bajet Disember.
             </div>
           </div>
         </div>

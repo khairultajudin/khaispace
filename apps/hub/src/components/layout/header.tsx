@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import { Loader2, LogOut, Menu, Search, ShieldCheck, UserCheck } from "lucide-react";
@@ -16,9 +16,9 @@ const SECTION_TITLES: Record<NavSection, string> = {
   projects: "Projects Directory",
   tasks: "Tasks & Milestones",
   finance: "Finance & ROI",
-  "personal-finance": "Kewangan Personal (Jun – Okt 2026)",
+  "personal-finance": "Kewangan Personal (Jun – Nov 2026)",
   invoices: "Invoice System (MK Venture)",
-  subscriptions: "AI Subscriptions",
+  subscriptions: "Subscriptions",
   tokens: "Token Monitor",
   notes: "Notes & Decisions",
   settings: "Members & Settings",
