@@ -121,11 +121,26 @@ export function InvoicesView() {
     let active = true;
     const hydrate = (parsed: Partial<InvoiceStore>): InvoiceStore | null => {
       if (parsed && Array.isArray(parsed.invoices) && parsed.invoices.length >= seedData.invoices.length) {
+        const savedExpenses = parsed.expenses || (seedData.expenses as Expense[]);
+        const existingExpKeys = new Set(
+          savedExpenses.flatMap((e) => [e.id, e.expense_number])
+        );
+        const missingSeedExpenses = (seedData.expenses as Expense[]).filter(
+          (se) => !existingExpKeys.has(se.id) && !existingExpKeys.has(se.expense_number)
+        );
+        const mergedExpenses =
+          missingSeedExpenses.length > 0
+            ? [...savedExpenses, ...missingSeedExpenses].sort((a, b) =>
+                (a.expense_date || "").localeCompare(b.expense_date || "") ||
+                (a.expense_number || "").localeCompare(b.expense_number || "")
+              )
+            : savedExpenses;
+
         return {
           customers: parsed.customers || (seedData.customers as Customer[]),
           invoices: parsed.invoices,
           items: parsed.items || (seedData.items as InvoiceItem[]),
-          expenses: parsed.expenses || (seedData.expenses as Expense[]),
+          expenses: mergedExpenses,
           quotations: Array.isArray(parsed.quotations) ? parsed.quotations : [],
           lhdnProfile: parsed.lhdnProfile
             ? { ...DEFAULT_LHDN_PROFILE, ...parsed.lhdnProfile }
