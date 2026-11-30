@@ -13,7 +13,6 @@ import {
   Wallet,
 } from "lucide-react";
 import rawData from "../../data/personal-finance-2026.json";
-import { DecemberBudgetPanel } from "./december-budget-panel";
 
 interface CategoryRow {
   name: string;
@@ -114,7 +113,18 @@ interface FinancePayload {
 
 const DATA = rawData as unknown as FinancePayload;
 
-type MonthSubTab = "summary" | "ledger" | "cash" | "tng";
+type MonthSubTab = "summary" | "income" | "ledger" | "cash" | "tng";
+
+function isSavingsOrKwspRow(row: LedgerRow): boolean {
+  const txt = `${row.category} ${row.title} ${row.sub} ${row.statusLabel}`.toLowerCase();
+  return txt.includes("simpanan") || txt.includes("kwsp");
+}
+
+function getMonthSavingsDrawn(mo: MonthData): number {
+  return mo.ledger
+    .filter((r) => r.direction === "Masuk" && isSavingsOrKwspRow(r))
+    .reduce((s, r) => s + r.amount, 0);
+}
 
 function fmtRM(v: number): string {
   return `RM ${Number(v || 0).toLocaleString("en-MY", {
@@ -149,9 +159,7 @@ export function PersonalFinanceView() {
   const [ledgerStatus, setLedgerStatus] = useState<string>("all");
 
   const activeMonth: MonthData | null =
-    selectedPeriod === "annual" || selectedPeriod === "budget-dec"
-      ? null
-      : DATA.months[selectedPeriod] || null;
+    selectedPeriod === "annual" ? null : DATA.months[selectedPeriod] || null;
 
   const totalTransactionsAudited = useMemo(
     () => DATA.order.reduce((acc, k) => acc + (DATA.months[k]?.ledger.length || 0), 0),
@@ -233,22 +241,8 @@ export function PersonalFinanceView() {
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setSelectedPeriod("budget-dec")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              selectedPeriod === "budget-dec"
-                ? "bg-[#347A63] text-white shadow-xs"
-                : "bg-[#EBF5F0] text-[#347A63] border border-[#C8E6D7] hover:bg-[#DCF0E6]"
-            }`}
-          >
-            Bajet Dis 2026
-          </button>
         </div>
       </div>
-
-      {/* DECEMBER 2026 BUDGET PLANNER */}
-      {selectedPeriod === "budget-dec" && <DecemberBudgetPanel />}
 
       {/* ANNUAL OVERVIEW */}
       {selectedPeriod === "annual" && (
@@ -323,7 +317,8 @@ export function PersonalFinanceView() {
                   <tr className="border-b border-[#DCD7CC] bg-[#FAF8F4]/60 text-[11px] uppercase tracking-wider text-[#536B85]">
                     <th className="py-3 px-4 font-semibold">Bulan</th>
                     <th className="py-3 px-4 font-semibold text-center">Audit</th>
-                    <th className="py-3 px-4 font-semibold text-right">CIMB Masuk</th>
+                    <th className="py-3 px-4 font-semibold text-right">Jumlah Duit Masuk</th>
+                    <th className="py-3 px-4 font-semibold text-right">Ambil Simpanan/KWSP</th>
                     <th className="py-3 px-4 font-semibold text-right">CIMB Keluar</th>
                     <th className="py-3 px-4 font-semibold text-right">Belanja Khai (OD)</th>
                     <th className="py-3 px-4 font-semibold text-right">Baki CIMB</th>
@@ -333,6 +328,7 @@ export function PersonalFinanceView() {
                 <tbody className="divide-y divide-[#EFECE4]">
                   {DATA.order.map((k) => {
                     const mo = DATA.months[k];
+                    const savingsDrawn = getMonthSavingsDrawn(mo);
                     return (
                       <tr
                         key={k}
@@ -345,8 +341,14 @@ export function PersonalFinanceView() {
                             {mo.doneCount}/{mo.ledger.length}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono text-[#347A63] font-medium">
-                          {fmtRM(mo.cimbIn)}
+                        <td className="py-3 px-4 text-right font-mono text-[#347A63] font-semibold">
+                          <div>{fmtRM(mo.cimbIn)}</div>
+                          <div className="text-[10px] text-[#536B85] font-normal">
+                            {mo.cimbInCount} transaksi
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono text-[#B45309] font-medium">
+                          {savingsDrawn > 0 ? fmtRM(savingsDrawn) : "—"}
                         </td>
                         <td className="py-3 px-4 text-right font-mono text-[#0C2340]">
                           {fmtRM(mo.cimbOut)}
@@ -465,6 +467,11 @@ export function PersonalFinanceView() {
                 {(
                   [
                     { id: "summary", label: "Ringkasan & Kategori", icon: BarChart3 },
+                    {
+                      id: "income",
+                      label: `Duit Masuk (${activeMonth.ledger.filter((r) => r.direction === "Masuk").length})`,
+                      icon: ArrowDownLeft,
+                    },
                     { id: "ledger", label: `Lejar Harian (${activeMonth.ledger.length})`, icon: ListChecks },
                     { id: "cash", label: `Dompet Tunai (${activeMonth.cashEvents.length})`, icon: Banknote },
                     { id: "tng", label: `Touch 'n Go (${activeMonth.tngEvents.length})`, icon: CreditCard },
@@ -587,6 +594,84 @@ export function PersonalFinanceView() {
                 )}
               </div>
             )}
+
+            {/* SUBTAB: DUIT MASUK (INCOME & TRANSFERS IN) */}
+            {monthSubTab === "income" && (() => {
+              const incomingRows = activeMonth.ledger.filter((r) => r.direction === "Masuk");
+              const totalIn = incomingRows.reduce((s, r) => s + r.amount, 0);
+              const savingsIn = incomingRows
+                .filter((r) => isSavingsOrKwspRow(r))
+                .reduce((s, r) => s + r.amount, 0);
+              const otherIn = totalIn - savingsIn;
+              return (
+                <div className="p-5 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="p-3.5 rounded-lg border border-[#C8E6D7] bg-[#EBF5F0]/50">
+                      <div className="text-[#347A63] font-medium">Jumlah Duit Masuk ({activeMonth.label})</div>
+                      <div className="text-xl font-bold font-mono text-[#347A63] mt-1">{fmtRM(totalIn)}</div>
+                      <div className="text-[11px] text-[#536B85] mt-0.5">{incomingRows.length} transaksi masuk</div>
+                    </div>
+                    <div className="p-3.5 rounded-lg border border-amber-200 bg-amber-50/50">
+                      <div className="text-[#B45309] font-medium">Diambil dari Simpanan / KWSP</div>
+                      <div className="text-xl font-bold font-mono text-[#B45309] mt-1">{fmtRM(savingsIn)}</div>
+                      <div className="text-[11px] text-[#536B85] mt-0.5">Pindahan akaun simpanan &amp; KWSP</div>
+                    </div>
+                    <div className="p-3.5 rounded-lg border border-[#DCD7CC] bg-[#FAF8F4]">
+                      <div className="text-[#536B85] font-medium">Pendapatan / Refund / Lain-lain</div>
+                      <div className="text-xl font-bold font-mono text-[#0C2340] mt-1">{fmtRM(otherIn)}</div>
+                      <div className="text-[11px] text-[#536B85] mt-0.5">Gaji, elaun, bayaran balik &amp; faedah</div>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto border border-[#DCD7CC] rounded-lg">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[#DCD7CC] bg-[#FAF8F4] text-[11px] uppercase tracking-wider text-[#536B85]">
+                          <th className="py-2.5 px-4 font-semibold">Tarikh</th>
+                          <th className="py-2.5 px-4 font-semibold">Sumber / Transaksi</th>
+                          <th className="py-2.5 px-4 font-semibold">Kategori</th>
+                          <th className="py-2.5 px-4 font-semibold text-right">Jumlah Masuk</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EFECE4]">
+                        {incomingRows.map((row) => (
+                          <tr key={row.uid} className="hover:bg-[#FAF8F4]/70">
+                            <td className="py-2.5 px-4 text-[#536B85] font-mono whitespace-nowrap">
+                              {row.date}
+                            </td>
+                            <td className="py-2.5 px-4">
+                              <div className="font-semibold text-[#0C2340]">{row.title}</div>
+                              {row.sub && <div className="text-[11px] text-[#536B85] mt-0.5">{row.sub}</div>}
+                            </td>
+                            <td className="py-2.5 px-4 whitespace-nowrap">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                  isSavingsOrKwspRow(row)
+                                    ? "bg-amber-50 text-[#B45309] border-amber-200"
+                                    : "bg-[#EBF5F0] text-[#347A63] border-[#C8E6D7]"
+                                }`}
+                              >
+                                {row.category}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-4 text-right font-mono font-bold text-[#347A63] whitespace-nowrap">
+                              +{fmtRM(row.amount)}
+                            </td>
+                          </tr>
+                        ))}
+                        {incomingRows.length === 0 && (
+                          <tr>
+                            <td colSpan={4} className="py-8 text-center text-[#536B85]">
+                              Tiada rekod duit masuk untuk bulan ini.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* SUBTAB: LEDGER */}
             {monthSubTab === "ledger" && (
