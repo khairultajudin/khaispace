@@ -1,42 +1,48 @@
 import type { Metadata } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import type { ReactNode } from "react";
+import { LocaleProvider } from "@/components/layout/locale-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { WhatsAppFloatingButton } from "@/components/ui/whatsapp-floating-button";
+import { SkipLink } from "@/components/layout/skip-link";
+import { enDictionary } from "@/i18n/dictionaries/en";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — ${siteConfig.brandHeadline}`,
+    default: enDictionary.meta.home.title,
     template: `%s | ${siteConfig.name}`,
   },
-  description: siteConfig.description,
+  description: enDictionary.meta.home.description,
   openGraph: {
-    title: `${siteConfig.name} — ${siteConfig.positioning}`,
-    description: siteConfig.description,
+    title: enDictionary.meta.home.title,
+    description: enDictionary.meta.home.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
     locale: "en_US",
+    alternateLocale: ["ms_MY"],
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.positioning}`,
-    description: siteConfig.description,
+    card: "summary",
+    title: enDictionary.meta.home.title,
+    description: enDictionary.meta.home.description,
   },
   robots: {
     index: true,
@@ -52,33 +58,31 @@ const organizationJsonLd = {
   description: siteConfig.description,
   email: siteConfig.contactEmail,
   telephone: siteConfig.contactPhone,
+  areaServed: "MY",
+  knowsLanguage: ["English", "Malay"],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-navy focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
-        >
-          Skip to main content
-        </a>
+      <body className="flex min-h-full flex-col bg-canvas text-ink">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(organizationJsonLd),
           }}
         />
-        <SiteHeader />
-        <main id="main-content" className="flex flex-1 flex-col">
-          {children}
-        </main>
-        <SiteFooter />
-        <WhatsAppFloatingButton />
+        <LocaleProvider>
+          <SkipLink />
+          <SiteHeader />
+          <main id="main-content" className="flex flex-1 flex-col">
+            {children}
+          </main>
+          <SiteFooter />
+        </LocaleProvider>
       </body>
     </html>
   );

@@ -2,23 +2,20 @@ import Link from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "navy" | "secondary" | "whatsapp" | "ghost";
+type Variant = "primary" | "secondary" | "whatsapp";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-electric text-white border-electric shadow-sm hover:bg-electric-dark hover:border-electric-dark",
-  navy: "bg-navy text-white border-navy shadow-sm hover:bg-electric hover:border-electric",
+    "border-ink bg-ink text-canvas hover:border-[#2A2A27] hover:bg-[#2A2A27]",
   secondary:
-    "bg-surface text-navy border-border-strong hover:border-electric hover:text-electric hover:bg-primary-soft/50",
+    "border-control bg-surface text-ink hover:border-ink hover:bg-surface-muted",
   whatsapp:
-    "bg-[#16A34A] text-white border-[#16A34A] shadow-sm hover:bg-[#15803D] hover:border-[#15803D]",
-  ghost:
-    "bg-transparent text-electric border-transparent px-0 hover:text-navy",
+    "border-whatsapp bg-whatsapp text-canvas hover:border-[#14532D] hover:bg-[#14532D]",
 };
 
 type ButtonLinkProps = ComponentPropsWithoutRef<typeof Link> & {
   variant?: Variant;
-  size?: "md" | "sm" | "lg";
+  size?: "sm" | "md" | "lg";
 };
 
 export function ButtonLink({
@@ -30,11 +27,11 @@ export function ButtonLink({
   return (
     <Link
       className={cn(
-        "inline-flex items-center justify-center gap-2 border font-medium transition-all duration-200",
-        "rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric",
-        size === "lg" && "h-13 px-6 text-base",
-        size === "md" && "h-11 px-5 text-sm sm:text-base",
-        size === "sm" && "h-9 px-4 text-sm",
+        "inline-flex items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors",
+        "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink",
+        size === "sm" && "min-h-9 px-3.5 py-1.5",
+        size === "md" && "min-h-11 px-5 py-2.5",
+        size === "lg" && "min-h-12 px-6 py-3",
         variants[variant],
         className,
       )}

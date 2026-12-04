@@ -1,22 +1,18 @@
-import type { EstimatorResult } from "@/lib/estimator";
+import { getDictionary } from "@/i18n";
+import type { Locale } from "@/i18n/config";
+import type { WorkTypeId } from "@/i18n/types";
 import { siteConfig } from "@/lib/site";
 
-export type ProjectBriefDraft = {
-  name: string;
-  contactMethod: string;
-  category: string;
-  problemOrIdea: string;
-  desiredFeatures: readonly string[];
-  customFeatures?: string;
-  budgetRange?: string;
-  timeline?: string;
+export type QuickProjectDraft = {
+  workType: WorkTypeId;
+  name?: string;
+  note: string;
 };
 
 /**
- * Builds a verified WhatsApp link using ONLY the verified public Khai Space number.
- * - Without a preformatted message: uses the verified business short link.
- * - With a preformatted message: uses wa.me/<verified-e164>?text=<encoded>
- *   for reliable mobile and desktop WhatsApp compatibility.
+ * Builds a verified WhatsApp URL using ONLY the verified Khai Space channel.
+ * - Without a pre-filled message: returns the verified business short link.
+ * - With a message: uses wa.me/<verified-e164>?text=<encoded>.
  */
 export function buildWhatsAppUrl(message?: string): string {
   const trimmed = message?.trim();
@@ -26,81 +22,23 @@ export function buildWhatsAppUrl(message?: string): string {
   return `https://wa.me/${siteConfig.whatsappE164}?text=${encodeURIComponent(trimmed)}`;
 }
 
-export function buildServiceInquiryMessage(serviceTitle: string): string {
-  return [
-    "Hi Khai Space,",
-    `I'm interested in discussing a project under *${serviceTitle}*.`,
-    "Here is a quick overview of what I have in mind:",
-    "- Goal / problem:",
-    "- Target timeline (optional):",
-  ].join("\n");
-}
+export function buildQuickProjectMessage(
+  draft: QuickProjectDraft,
+  locale: Locale,
+): string {
+  const dict = getDictionary(locale);
+  const t = dict.startProject.whatsappTemplate;
+  const workLabel = dict.startProject.workTypes[draft.workType].label;
+  const cleanName = draft.name?.trim();
+  const cleanNote = draft.note.trim();
 
-export function buildProjectInquiryMessage(projectTitle: string): string {
-  return [
-    "Hi Khai Space,",
-    `I saw *${projectTitle}* on khaispace.com and would like to discuss a similar digital solution.`,
-    "Here is a quick note about my idea:",
-  ].join("\n");
-}
+  const lines = [t.greeting, "", `${t.workTypePrefix} ${workLabel}`];
 
-export function buildBriefInquiryMessage(draft: ProjectBriefDraft): string {
-  const featuresList = [
-    ...draft.desiredFeatures,
-    ...(draft.customFeatures?.trim() ? [draft.customFeatures.trim()] : []),
-  ];
-
-  const lines = [
-    "Hi Khai Space, I prepared a project brief on khaispace.com:",
-    "",
-    `*Name / Contact:* ${draft.name.trim()} (${draft.contactMethod.trim()})`,
-    `*Project Category:* ${draft.category}`,
-    "",
-    "*Problem / Idea:*",
-    draft.problemOrIdea.trim(),
-  ];
-
-  if (featuresList.length > 0) {
-    lines.push("", "*Desired Functionality:*");
-    for (const feature of featuresList) {
-      lines.push(`- ${feature}`);
-    }
+  if (cleanName) {
+    lines.push(`${t.namePrefix} ${cleanName}`);
   }
 
-  if (draft.budgetRange && draft.budgetRange !== "Not decided yet") {
-    lines.push("", `*Indicative Engagement Scale:* ${draft.budgetRange}`);
-  }
-
-  if (draft.timeline && draft.timeline !== "Flexible") {
-    lines.push(`*Target Timeline:* ${draft.timeline}`);
-  }
-
-  lines.push("", "Looking forward to discussing next steps.");
-  return lines.join("\n");
-}
-
-export function buildEstimatorInquiryMessage(result: EstimatorResult): string {
-  const lines = [
-    "Hi Khai Space, I used the Project Scope Estimator on khaispace.com:",
-    "",
-    `*Project Type:* ${result.serviceTitle}`,
-    `*Complexity Tier:* ${result.complexityLabel}`,
-    `*Readiness:* ${result.readinessLabel}`,
-    `*Preliminary Scope Tier:* ${result.scopeTier} (${result.indicativeHorizon})`,
-  ];
-
-  if (result.selectedFeatureLabels.length > 0) {
-    lines.push("", "*Selected Modules:*");
-    for (const label of result.selectedFeatureLabels) {
-      lines.push(`- ${label}`);
-    }
-  }
-
-  lines.push(
-    "",
-    "_Note: Understood that this is a preliminary indicative scope summary, not a binding quote._",
-    "I would like to discuss exact scope and next steps.",
-  );
+  lines.push("", t.notePrefix, cleanNote || t.emptyNoteFallback);
 
   return lines.join("\n");
 }

@@ -1,13 +1,10 @@
-export type NavItem = { label: string; href: string };
-
 export const siteConfig = {
   name: "Khai Space",
+  wordmark: "khai space.",
   url: "https://khaispace.com",
-  brandHeadline: "Ideas into Digital Solutions.",
-  positioning: "Interactive Digital Studio",
-  tagline: "AI & Automation · Web Applications · IoT & Engineering",
+  domainLabel: "khaispace.com",
   description:
-    "Khai Space is an interactive digital studio turning ideas into practical web applications, AI workflows, IoT prototypes, and custom digital solutions.",
+    "Independent digital studio in Malaysia building practical web applications, AI workflows, and digital prototypes.",
   contactEmail: "hello@khaispace.com",
   contactPhone: "+60 18-760 4289",
   whatsappNumber: "+60 18-760 4289",
@@ -16,15 +13,3 @@ export const siteConfig = {
   whatsappQrImage: "/images/whatsapp-qr-clean.png",
   location: "Malaysia",
 } as const;
-
-export const mainNav: readonly NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Lab", href: "/lab" },
-  { label: "About", href: "/about" },
-];
-
-export const ctaNav: NavItem = {
-  label: "Start a Project",
-  href: "/start-a-project",
-};

@@ -1,45 +1,60 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { MobileNav } from "@/components/layout/mobile-nav";
-import { NavLinks } from "@/components/layout/nav-links";
-import { ButtonLink } from "@/components/ui/button-link";
+import { usePathname } from "next/navigation";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { useLocale } from "@/components/layout/locale-provider";
 import { Container } from "@/components/ui/container";
-import { ctaNav, siteConfig } from "@/lib/site";
+import { cn } from "@/lib/cn";
+import { CTA_ROUTE } from "@/lib/routes";
 
 export function SiteHeader() {
+  const { dict } = useLocale();
+  const pathname = usePathname();
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border/90 bg-background/88 backdrop-blur-md">
-      <Container className="relative flex h-16 items-center justify-between gap-4">
+    <header className="border-b border-hairline bg-canvas">
+      <Container className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 rounded-lg py-1 font-heading text-lg font-bold tracking-tight text-navy"
+          className="inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold tracking-[-0.02em] whitespace-nowrap text-ink sm:text-[17px]"
         >
-          <span
-            aria-hidden
-            className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-navy text-white shadow-sm transition-transform duration-200 group-hover:scale-105"
-          >
-            <span className="h-3 w-3 rounded-[3px] border-2 border-cyan" />
-            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-electric" />
-          </span>
-          <span className="flex flex-col leading-none">
-            <span>{siteConfig.name}</span>
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-              {siteConfig.positioning}
-            </span>
-          </span>
+          {dict.common.brandWordmark}
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-3 md:flex">
-          <NavLinks />
-          <div className="ml-2 pl-2">
-            <ButtonLink href={ctaNav.href} size="sm">
-              {ctaNav.label}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-            </ButtonLink>
-          </div>
-        </nav>
+        <div className="flex items-center gap-2.5 sm:gap-6">
+          <nav
+            aria-label={dict.nav.primaryAriaLabel}
+            className="flex items-center gap-3 sm:gap-6"
+          >
+            <Link
+              href="/about"
+              aria-current={pathname === "/about" ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 items-center text-[13px] font-medium whitespace-nowrap transition-colors sm:text-sm",
+                pathname === "/about"
+                  ? "text-ink underline decoration-ink underline-offset-4"
+                  : "text-ink-muted hover:text-ink",
+              )}
+            >
+              {dict.nav.links.about}
+            </Link>
+            <Link
+              href={CTA_ROUTE}
+              aria-current={pathname === CTA_ROUTE ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 items-center text-[13px] font-medium whitespace-nowrap transition-colors sm:text-sm",
+                pathname === CTA_ROUTE
+                  ? "text-ink underline decoration-ink underline-offset-4"
+                  : "text-ink hover:underline hover:decoration-ink hover:underline-offset-4",
+              )}
+            >
+              {dict.nav.ctaLabel}
+            </Link>
+          </nav>
 
-        <MobileNav />
+          <LanguageSwitcher />
+        </div>
       </Container>
     </header>
   );
