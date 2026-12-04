@@ -11,13 +11,19 @@ test("ACTIVE_ROUTES contains exactly the 3 v1 Lean Start routes", () => {
   assert.deepEqual([...ACTIVE_ROUTES], ["/", "/about", "/start-a-project"]);
 });
 
-test("Required static assets, redirects, security headers, and favicon exist", () => {
+test("Required static assets, redirects, security headers, and logo/icon pack exist", () => {
   const requiredFiles = [
     "public/_redirects",
     "public/_headers",
+    "public/site.webmanifest",
     "public/images/og-default.png",
     "public/images/whatsapp-qr-clean.png",
+    "public/images/khaispace-wordmark-header.png",
+    "public/images/khaispace-icon-192.png",
+    "public/images/khaispace-icon-512.png",
     "src/app/favicon.ico",
+    "src/app/icon.svg",
+    "src/app/apple-icon.png",
   ];
 
   for (const relPath of requiredFiles) {

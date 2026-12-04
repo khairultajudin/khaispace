@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
@@ -17,9 +18,17 @@ export function SiteHeader() {
       <Container className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-6">
         <Link
           href="/"
-          className="inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold tracking-[-0.02em] whitespace-nowrap text-ink sm:text-[17px]"
+          aria-label="KhaiSpace"
+          className="inline-flex min-h-11 shrink-0 items-center"
         >
-          {dict.common.brandWordmark}
+          <Image
+            src="/images/khaispace-wordmark-header.png"
+            alt="KhaiSpace"
+            width={600}
+            height={201}
+            priority
+            className="h-6 w-auto sm:h-7"
+          />
         </Link>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-6">

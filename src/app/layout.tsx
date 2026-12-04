@@ -30,6 +30,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: enDictionary.meta.home.description,
+  manifest: "/site.webmanifest",
   openGraph: {
     title: enDictionary.meta.home.title,
     description: enDictionary.meta.home.description,
@@ -64,7 +65,7 @@ const organizationJsonLd = {
   "@type": "Organization",
   name: siteConfig.name,
   url: siteConfig.url,
-  logo: `${siteConfig.url}/images/og-default.png`,
+  logo: `${siteConfig.url}/images/khaispace-icon-512.png`,
   description: siteConfig.description,
   email: siteConfig.contactEmail,
   telephone: siteConfig.contactPhone,
