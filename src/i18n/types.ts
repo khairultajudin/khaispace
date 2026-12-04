@@ -53,6 +53,16 @@ export type SiteDictionary = {
     subheadline: string;
     primaryCta: string;
     secondaryCta: string;
+    whatsappPopup: {
+      launcherLabel: string;
+      launcherAriaLabel: string;
+      closeAriaLabel: string;
+      title: string;
+      description: string;
+      qrAlt: string;
+      openWhatsAppCta: string;
+      briefLinkLabel: string;
+    };
   };
   about: {
     eyebrow: string;

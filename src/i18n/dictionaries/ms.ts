@@ -69,6 +69,16 @@ export const msDictionary = {
       "Studio digital bebas yang menukar masalah operasi sebenar kepada perisian yang jelas dan boleh diharap — bermula ringkas dan dibina untuk tahan lama.",
     primaryCta: "Mula Projek",
     secondaryCta: "Tentang Studio",
+    whatsappPopup: {
+      launcherLabel: "WhatsApp",
+      launcherAriaLabel: "WhatsApp — Buka hubungan pantas",
+      closeAriaLabel: "Tutup tetingkap WhatsApp",
+      title: "Sembang di WhatsApp",
+      description: "Mesej kami terus atau imbas kod QR di bawah.",
+      qrAlt: "Kod QR WhatsApp untuk Khai Space (+60 18-760 4289)",
+      openWhatsAppCta: "Buka WhatsApp",
+      briefLinkLabel: "Atau mula dengan ringkasan projek",
+    },
   },
   about: {
     eyebrow: "Tentang",

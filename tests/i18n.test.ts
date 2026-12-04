@@ -131,3 +131,20 @@ test("Locale memory store falls back cleanly when localStorage is blocked", () =
   assert.equal(store.readLocale(blockedStorage), "ms");
   assert.equal(store.readLocale(null), "ms");
 });
+
+test("Home WhatsApp popup copy exists in EN and MS with localized labels", () => {
+  assert.equal(enDictionary.home.whatsappPopup.launcherLabel, "WhatsApp");
+  assert.equal(msDictionary.home.whatsappPopup.launcherLabel, "WhatsApp");
+  assert.equal(enDictionary.home.whatsappPopup.title, "Chat on WhatsApp");
+  assert.equal(msDictionary.home.whatsappPopup.title, "Sembang di WhatsApp");
+  assert.equal(enDictionary.home.whatsappPopup.openWhatsAppCta, "Open WhatsApp");
+  assert.equal(msDictionary.home.whatsappPopup.openWhatsAppCta, "Buka WhatsApp");
+  assert.notEqual(
+    enDictionary.home.whatsappPopup.briefLinkLabel,
+    msDictionary.home.whatsappPopup.briefLinkLabel,
+  );
+  assert.notEqual(
+    enDictionary.home.whatsappPopup.closeAriaLabel,
+    msDictionary.home.whatsappPopup.closeAriaLabel,
+  );
+});

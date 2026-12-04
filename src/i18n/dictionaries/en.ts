@@ -68,6 +68,16 @@ export const enDictionary = {
       "An independent digital studio turning real operational problems into clear, reliable software — starting simple and built to last.",
     primaryCta: "Start a Project",
     secondaryCta: "About the Studio",
+    whatsappPopup: {
+      launcherLabel: "WhatsApp",
+      launcherAriaLabel: "WhatsApp — Open quick contact",
+      closeAriaLabel: "Close WhatsApp popup",
+      title: "Chat on WhatsApp",
+      description: "Message us directly or scan the QR code below.",
+      qrAlt: "WhatsApp QR code for Khai Space (+60 18-760 4289)",
+      openWhatsAppCta: "Open WhatsApp",
+      briefLinkLabel: "Or start with a project brief",
+    },
   },
   about: {
     eyebrow: "About",
