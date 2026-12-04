@@ -1,0 +1,13 @@
+# Permanent redirect /contact -> /start-a-project
+/contact /start-a-project 301
+/contact/* /start-a-project 301
+
+# Personal hub projects are excluded from public site -> /
+/projects / 301
+/projects/* / 301
+
+# Deferred v2 routes -> temporary 302 so browsers do not cache permanently
+/services / 302
+/services/* / 302
+/lab / 302
+/lab/* / 302

@@ -38,11 +38,20 @@ export const metadata: Metadata = {
     locale: "en_US",
     alternateLocale: ["ms_MY"],
     type: "website",
+    images: [
+      {
+        url: "/images/og-default.png",
+        width: 1200,
+        height: 630,
+        alt: enDictionary.meta.home.title,
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: enDictionary.meta.home.title,
     description: enDictionary.meta.home.description,
+    images: ["/images/og-default.png"],
   },
   robots: {
     index: true,
@@ -55,6 +64,7 @@ const organizationJsonLd = {
   "@type": "Organization",
   name: siteConfig.name,
   url: siteConfig.url,
+  logo: `${siteConfig.url}/images/og-default.png`,
   description: siteConfig.description,
   email: siteConfig.contactEmail,
   telephone: siteConfig.contactPhone,

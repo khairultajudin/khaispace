@@ -72,6 +72,10 @@ function assertDictionaryParity(
 
 test("EN and MS dictionaries have full structural parity and zero empty values", () => {
   assertDictionaryParity(enDictionary, msDictionary);
+  assert.deepEqual(
+    Object.keys(enDictionary.startProject.workTypes),
+    ["web-app", "ai-automation", "website", "prototype-iot", "not-sure"],
+  );
 });
 
 test("Public dictionaries contain zero fabricated prices and zero banned Hub project fragments", () => {

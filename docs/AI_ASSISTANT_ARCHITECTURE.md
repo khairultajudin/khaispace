@@ -1,5 +1,7 @@
 # Khai Space 2.0 — AI Project Assistant Architecture (Phase 4)
 
+> **v1 Lean Start Note:** The interactive AI Project Assistant module is temporarily deferred in public `v1 Lean Start` (`revamp/public-site`) and preserved in git history (`main`) for future reactivation (`v1.4+`).
+
 **Status:** Extensible Architecture Implemented (`LocalGuidedAssistantProvider` active; live LLM backend intentionally **DEFERRED**)  
 **Scope:** Public website `https://khaispace.com` (`E:\KhaiSpace`, static export on Cloudflare Pages)
 
