@@ -1,0 +1,21 @@
+{
+  "name": "Khai Space",
+  "short_name": "Khai Space",
+  "description": "Independent digital studio in Malaysia building practical web applications, AI workflows, and digital prototypes.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#111110",
+  "background_color": "#FAF9F6",
+  "icons": [
+    {
+      "src": "/images/khaispace-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/khaispace-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

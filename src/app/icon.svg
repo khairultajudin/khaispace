@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="KhaiSpace monogram mark">
+  <!-- KhaiSpace Open Portal Monogram (Approved Draft 1 Proportions) -->
+  <rect x="142" y="142" width="740" height="740" rx="136" fill="#111110" />
+
+  <!-- Negative-space K -->
+  <rect x="262" y="314" width="56" height="396" fill="#FAF9F6" />
+  <polygon points="318,512 438,314 504,314 382,512 504,710 438,710" fill="#FAF9F6" />
+
+  <!-- Negative-space S opening out to the right edge as the spatial exit portal -->
+  <path
+    d="M 884 342
+       L 648 342
+       C 578 342, 540 382, 540 430
+       C 540 484, 584 506, 642 522
+       C 702 538, 744 564, 744 624
+       C 744 676, 700 710, 626 710
+       L 548 710"
+    fill="none"
+    stroke="#FAF9F6"
+    stroke-width="56"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

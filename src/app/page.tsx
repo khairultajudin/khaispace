@@ -1,29 +1,15 @@
 import type { Metadata } from "next";
-import { CollaborationCta } from "@/components/sections/collaboration-cta";
-import { Hero } from "@/components/sections/hero";
-import { HowWeWork } from "@/components/sections/how-we-work";
-import { LabPreview } from "@/components/sections/lab-preview";
-import { ServicesOverview } from "@/components/sections/services-overview";
-import { StudioIntro } from "@/components/sections/studio-intro";
-import { WhyKhaiSpace } from "@/components/sections/why-khai-space";
-import { siteConfig } from "@/lib/site";
+import { HomeContent } from "@/components/sections/home-content";
+import { enDictionary } from "@/i18n/dictionaries/en";
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} — ${siteConfig.brandHeadline}`,
-  description: siteConfig.description,
+  title: {
+    absolute: enDictionary.meta.home.title,
+  },
+  description: enDictionary.meta.home.description,
   alternates: { canonical: "/" },
 };
 
 export default function HomePage() {
-  return (
-    <>
-      <Hero />
-      <StudioIntro />
-      <ServicesOverview />
-      <LabPreview />
-      <HowWeWork />
-      <WhyKhaiSpace />
-      <CollaborationCta />
-    </>
-  );
+  return <HomeContent />;
 }
