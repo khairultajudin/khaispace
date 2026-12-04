@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale } from "@/components/layout/locale-provider";
+import {
+  useDocumentMetadata,
+  useLocale,
+} from "@/components/layout/locale-provider";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { CTA_ROUTE } from "@/lib/routes";
 
 export function NotFoundContent() {
   const { dict } = useLocale();
+  useDocumentMetadata("notFound");
 
   return (
     <section className="pt-16 pb-20 sm:pt-24 sm:pb-28">

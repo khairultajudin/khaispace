@@ -17,6 +17,11 @@ export const msDictionary = {
       description:
         "Mulakan perbincangan bersama Khai Space melalui WhatsApp atau e-mel mengenai aplikasi web, aliran kerja AI, atau prototaip anda.",
     },
+    notFound: {
+      title: "Halaman Tidak Ditemui | Khai Space",
+      description:
+        "Halaman yang anda cari mungkin telah dipindahkan atau tiada dalam versi laman semasa.",
+    },
   },
   common: {
     skipToContent: "Langkau ke kandungan utama",
@@ -50,6 +55,7 @@ export const msDictionary = {
       about: "Tentang",
     },
     ctaLabel: "Mula Projek",
+    ctaShortLabel: "Mula Projek",
   },
   footer: {
     disciplines: "Web · AI · Prototaip",

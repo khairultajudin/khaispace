@@ -1,4 +1,4 @@
-export type RouteKey = "home" | "about" | "startProject";
+export type RouteKey = "home" | "about" | "startProject" | "notFound";
 
 export type WorkTypeId =
   | "web-app"
@@ -41,6 +41,7 @@ export type SiteDictionary = {
       about: string;
     };
     ctaLabel: string;
+    ctaShortLabel: string;
   };
   footer: {
     disciplines: string;

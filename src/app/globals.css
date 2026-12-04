@@ -6,6 +6,7 @@
   --bg-muted: #f3f2ee;
 
   --ink-primary: #111110;
+  --ink-hover: #2a2a27;
   --ink-muted: #57534e;
   --ink-subtle: #6b6761;
 
@@ -13,6 +14,7 @@
   --border-control: #8a867e;
 
   --accent-whatsapp: #166534;
+  --whatsapp-hover: #14532d;
   --ink-error: #b91c1c;
 }
 
@@ -22,6 +24,7 @@
   --color-surface-muted: var(--bg-muted);
 
   --color-ink: var(--ink-primary);
+  --color-ink-hover: var(--ink-hover);
   --color-ink-muted: var(--ink-muted);
   --color-ink-subtle: var(--ink-subtle);
 
@@ -29,6 +32,7 @@
   --color-control: var(--border-control);
 
   --color-whatsapp: var(--accent-whatsapp);
+  --color-whatsapp-hover: var(--whatsapp-hover);
   --color-error: var(--ink-error);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

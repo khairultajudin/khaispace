@@ -6,11 +6,11 @@ type Variant = "primary" | "secondary" | "whatsapp";
 
 const variants: Record<Variant, string> = {
   primary:
-    "border-ink bg-ink text-canvas hover:border-[#2A2A27] hover:bg-[#2A2A27]",
+    "border-ink bg-ink text-canvas hover:border-ink-hover hover:bg-ink-hover",
   secondary:
     "border-control bg-surface text-ink hover:border-ink hover:bg-surface-muted",
   whatsapp:
-    "border-whatsapp bg-whatsapp text-canvas hover:border-[#14532D] hover:bg-[#14532D]",
+    "border-whatsapp bg-whatsapp text-canvas hover:border-whatsapp-hover hover:bg-whatsapp-hover",
 };
 
 type ButtonLinkProps = ComponentPropsWithoutRef<typeof Link> & {

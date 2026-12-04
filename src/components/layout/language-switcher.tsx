@@ -42,7 +42,7 @@ export function LanguageSwitcher() {
               aria-label={dict.common.switchToLocaleLabel[item]}
               onClick={() => handleSwitch(item)}
               className={cn(
-                "inline-flex min-h-10 min-w-10 items-center justify-center rounded-md px-2 text-xs transition-colors",
+                "inline-flex min-h-11 min-w-[34px] items-center justify-center rounded-md px-2 text-xs transition-colors sm:min-w-10",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                 isActive
                   ? "bg-ink font-semibold text-canvas"

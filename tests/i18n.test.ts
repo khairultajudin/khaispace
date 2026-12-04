@@ -4,6 +4,7 @@ import { normalizeLocaleParam } from "@/i18n";
 import { DEFAULT_LOCALE, LOCALE_META } from "@/i18n/config";
 import { enDictionary } from "@/i18n/dictionaries/en";
 import { msDictionary } from "@/i18n/dictionaries/ms";
+import { createLocaleMemoryStore } from "@/i18n/storage";
 import { siteConfig } from "@/lib/site";
 
 function assertDictionaryParity(
@@ -112,4 +113,21 @@ test("Locale configuration uses EN default and BCP 47 'ms' for BM", () => {
   assert.equal(normalizeLocaleParam("MS"), "ms");
   assert.equal(normalizeLocaleParam("en"), "en");
   assert.equal(normalizeLocaleParam("fr"), null);
+});
+
+test("Locale memory store falls back cleanly when localStorage is blocked", () => {
+  const store = createLocaleMemoryStore("en");
+  const blockedStorage = {
+    getItem() {
+      throw new Error("SecurityError: storage blocked");
+    },
+    setItem() {
+      throw new Error("SecurityError: storage blocked");
+    },
+  };
+
+  assert.equal(store.readLocale(blockedStorage), "en");
+  store.writeLocale("ms", blockedStorage);
+  assert.equal(store.readLocale(blockedStorage), "ms");
+  assert.equal(store.readLocale(null), "ms");
 });

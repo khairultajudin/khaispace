@@ -14,7 +14,8 @@ import {
   LOCALE_STORAGE_KEY,
   type Locale,
 } from "@/i18n/config";
-import { getDictionary, isLocale, normalizeLocaleParam } from "@/i18n";
+import { getDictionary, normalizeLocaleParam } from "@/i18n";
+import { createLocaleMemoryStore } from "@/i18n/storage";
 import type { RouteKey, SiteDictionary } from "@/i18n/types";
 
 type LocaleContextValue = {
@@ -26,10 +27,19 @@ type LocaleContextValue = {
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 const listeners = new Set<() => void>();
+const localeStore = createLocaleMemoryStore(DEFAULT_LOCALE);
 
 function emitLocaleChange() {
   for (const listener of listeners) {
     listener();
+  }
+}
+
+function getSafeLocalStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
   }
 }
 
@@ -38,12 +48,7 @@ function getServerLocaleSnapshot(): Locale {
 }
 
 function getClientLocaleSnapshot(): Locale {
-  try {
-    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    return isLocale(stored) ? stored : DEFAULT_LOCALE;
-  } catch {
-    return DEFAULT_LOCALE;
-  }
+  return localeStore.readLocale(getSafeLocalStorage());
 }
 
 function subscribeLocale(onStoreChange: () => void): () => void {
@@ -61,12 +66,22 @@ function subscribeLocale(onStoreChange: () => void): () => void {
 }
 
 function persistLocale(nextLocale: Locale) {
-  try {
-    window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
-  } catch {
-    // Ignore storage failures in restricted browsing modes
-  }
+  localeStore.writeLocale(nextLocale, getSafeLocalStorage());
   emitLocaleChange();
+}
+
+function syncDocumentMetadata(title: string, description: string) {
+  if (document.title !== title) {
+    document.title = title;
+  }
+  const descriptionTags = document.querySelectorAll<HTMLMetaElement>(
+    'meta[name="description"]',
+  );
+  for (const tag of descriptionTags) {
+    if (tag.content !== description) {
+      tag.content = description;
+    }
+  }
 }
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
@@ -114,12 +129,26 @@ export function useDocumentMetadata(routeKey: RouteKey) {
   const meta = dict.meta[routeKey];
 
   useEffect(() => {
-    document.title = meta.title;
-    const descriptionTag = document.querySelector<HTMLMetaElement>(
-      'meta[name="description"]',
-    );
-    if (descriptionTag) {
-      descriptionTag.content = meta.description;
-    }
+    const apply = () => syncDocumentMetadata(meta.title, meta.description);
+    apply();
+
+    const rafId = window.requestAnimationFrame(apply);
+    const observer =
+      typeof MutationObserver !== "undefined" && document.head
+        ? new MutationObserver(apply)
+        : null;
+
+    observer?.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["content"],
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
   }, [meta.description, meta.title]);
 }

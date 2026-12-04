@@ -165,7 +165,7 @@ export function StartProjectContent() {
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-[#2A2A27] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink sm:w-auto"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink sm:w-auto"
                 >
                   <span>{dict.startProject.openWhatsAppCta}</span>
                   <span aria-hidden="true">→</span>

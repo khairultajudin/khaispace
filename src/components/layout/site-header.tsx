@@ -14,7 +14,7 @@ export function SiteHeader() {
 
   return (
     <header className="border-b border-hairline bg-canvas">
-      <Container className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+      <Container className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-6">
         <Link
           href="/"
           className="inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold tracking-[-0.02em] whitespace-nowrap text-ink sm:text-[17px]"
@@ -22,10 +22,10 @@ export function SiteHeader() {
           {dict.common.brandWordmark}
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-6">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-6">
           <nav
             aria-label={dict.nav.primaryAriaLabel}
-            className="flex items-center gap-3 sm:gap-6"
+            className="flex items-center gap-2.5 sm:gap-6"
           >
             <Link
               href="/about"
@@ -41,6 +41,7 @@ export function SiteHeader() {
             </Link>
             <Link
               href={CTA_ROUTE}
+              aria-label={dict.nav.ctaLabel}
               aria-current={pathname === CTA_ROUTE ? "page" : undefined}
               className={cn(
                 "inline-flex min-h-11 items-center text-[13px] font-medium whitespace-nowrap transition-colors sm:text-sm",
@@ -49,7 +50,12 @@ export function SiteHeader() {
                   : "text-ink hover:underline hover:decoration-ink hover:underline-offset-4",
               )}
             >
-              {dict.nav.ctaLabel}
+              <span className="min-[420px]:hidden" aria-hidden="true">
+                {dict.nav.ctaShortLabel}
+              </span>
+              <span className="hidden min-[420px]:inline">
+                {dict.nav.ctaLabel}
+              </span>
             </Link>
           </nav>
 

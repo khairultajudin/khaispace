@@ -17,6 +17,11 @@ export const enDictionary = {
       description:
         "Start a conversation with Khai Space via WhatsApp or email about your web app, AI workflow, or prototype.",
     },
+    notFound: {
+      title: "Page Not Found | Khai Space",
+      description:
+        "The page you are looking for may have moved or is not part of the current site.",
+    },
   },
   common: {
     skipToContent: "Skip to main content",
@@ -50,6 +55,7 @@ export const enDictionary = {
       about: "About",
     },
     ctaLabel: "Start a Project",
+    ctaShortLabel: "Start",
   },
   footer: {
     disciplines: "Web · AI · Prototypes",
