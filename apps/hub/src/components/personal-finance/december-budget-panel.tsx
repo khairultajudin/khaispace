@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -22,7 +22,7 @@ interface BudgetItem {
   paid: boolean;
 }
 
-const STORAGE_KEY = "khai_hub_budget_dec_2026_v3";
+const STORAGE_KEY = "khai_hub_budget_dec_2026_v4";
 
 const DEFAULT_ITEMS: BudgetItem[] = [
   // FIXED RECURRING
@@ -56,10 +56,10 @@ const DEFAULT_ITEMS: BudgetItem[] = [
   {
     id: "fix-spaylater-nov",
     group: "fixed",
-    name: "Bil SPayLater Nov (Tamat 10 Dis 2026)",
+    name: "Bil SPayLater Nov — Bahagian Peribadi (Tamat 10 Dis 2026)",
     category: "Loans / SPayLater",
-    historyNote: "Lefant 97.66 + Cytron 379.66 & 33.71 + HotRC 82.28 + ZUS 10.90 (Bil 617.31 − Refund EPS Mcb 13.10)",
-    budget: 604.21,
+    historyNote: "Lefant 97.66 + ZUS 10.90 sahaja (Bahagian MK Venture RM 495.65 [Cytron #558244, #558721 & HotRC] dituntut terus drpd MK Venture)",
+    budget: 108.56,
     paid: false,
   },
   {
@@ -341,7 +341,7 @@ export function DecemberBudgetPanel() {
               Penutupan Nov 2026 Bersih — Baki Mula CIMB (1 Dis 2026): RM 2,314.95
             </div>
             <div className="text-[#347A63]">
-              Semua hutang Nov telah <strong>100% LUNAS</strong> (Nabihah RM 100, MK Venture RM 0.00, Simpanan +RM 700) &amp; Refund Midjourney (+RM 44.56) sudah masuk pada 27 Nov. Hanya <strong>Bil SPayLater Nov (RM 604.21, tamat 10 Dis)</strong> perlu dijelaskan.
+              Semua hutang Nov telah <strong>100% LUNAS</strong> (Nabihah RM 100, MK Venture RM 0.00, Simpanan +RM 700) &amp; Refund Midjourney (+RM 44.56) sudah masuk pada 27 Nov. Untuk Bil SPayLater esok (10 Dis, RM 604.21 bersih), bahagian peribadi anda cuma <strong>RM 108.56</strong> (bakinya <strong>RM 495.65</strong> dituntut daripada MK Venture).
             </div>
           </div>
         </div>

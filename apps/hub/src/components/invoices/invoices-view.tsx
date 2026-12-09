@@ -643,9 +643,9 @@ export function InvoicesView() {
             <span>Imbangan Khai ↔ MK</span>
             <Scale className="w-4 h-4 text-[#347A63]" />
           </div>
-          <div className="text-2xl font-bold text-[#347A63] mt-1.5">RM 0.00</div>
-          <div className="text-[11px] text-[#347A63] mt-1 font-medium">
-            100% Lunas 30 Nov (Claim RM 458.16 &amp; Pulang RM 526.15)
+          <div className="text-2xl font-bold text-[#347A63] mt-1.5">+RM 495.65</div>
+          <div className="text-[11px] text-[#536B85] mt-1">
+            Claim SPayLater [1/3] 10 Dis • Baki [2–3/3] RM 991.34
           </div>
         </div>
       </div>
@@ -1038,14 +1038,29 @@ export function InvoicesView() {
               </div>
             </div>
 
+            <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-4 space-y-2">
+              <div className="font-bold text-sm text-[#0C2340] flex justify-between">
+                <span>Tuntutan Baharu SPayLater (MK Venture → Khai — Projek RC Mini Sumo)</span>
+                <span className="text-[#347A63]">+RM 495.65 (Dis) · Baki RM 991.34</span>
+              </div>
+              <ul className="space-y-1.5 text-[#536B85]">
+                <li className="flex justify-between"><span>05-Nov • EXP2611045 HotRC Transmitter CT-6A x3 (RM 246.86 · [1/3] 10 Dis)</span><span className="font-mono text-[#0C2340]">RM 82.28</span></li>
+                <li className="flex justify-between"><span>06-Nov • EXP2611046 Cytron #558244 RC Mini Sumo x3 (RM 1,138.98 · [1/3] 10 Dis)</span><span className="font-mono text-[#0C2340]">RM 379.66</span></li>
+                <li className="flex justify-between"><span>10-Nov • EXP2611047 Cytron #558721 Soldering Kit (RM 101.13 · [1/3] 10 Dis)</span><span className="font-mono text-[#0C2340]">RM 33.71</span></li>
+              </ul>
+              <div className="text-[11px] text-[#536B85] pt-1 border-t border-amber-200/80">
+                Pelan bayaran: Claim bulanan <strong>RM 495.65</strong> untuk bil SPayLater 10 Dis 2026 (baki M2U RM 846.32 mencukupi). Baki 2 ansuran (<strong>RM 991.34</strong>) akan dilangsaikan penuh terus apabila bayaran pelanggan <strong>RM 2,400.00</strong> masuk.
+              </div>
+            </div>
+
             <div className="rounded-lg border border-[#0C2340] bg-[#0C2340] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <div className="font-bold text-sm">Imbangan Bersih Muktamad (Tutup Akaun 30 Nov 2026 — LUNAS)</div>
+                <div className="font-bold text-sm">Tuntutan Semasa Disember 2026 (MK Venture → Khai)</div>
                 <div className="text-slate-300 text-[11px]">
-                  Semua 7 item Khai → MK Venture (RM 526.15) dan 5 tuntutan MK Venture → Khai (RM 458.16) telah dipindahkan satu persatu pada 30-Nov-2026. Tabung MAE (RM 300 + RM 50) juga telah dikeluarkan sepenuhnya ke M2U. Baki akaun M2U MK Venture pada 30 Nov 2026: RM 846.32.
+                  Semua pelarasan lama sehingga 30 Nov 2026 sudah 100% LUNAS (RM 0.00). Tuntutan aktif sekarang ialah ansuran [1/3] SPayLater RM 495.65 (tamat 10 Dis), dengan baki [2–3/3] RM 991.34 menunggu bayaran pelanggan RM 2,400.
                 </div>
               </div>
-              <div className="text-xl font-bold font-mono text-emerald-300 shrink-0">RM 0.00 ✓</div>
+              <div className="text-xl font-bold font-mono text-emerald-300 shrink-0">+RM 495.65</div>
             </div>
           </div>
         )}

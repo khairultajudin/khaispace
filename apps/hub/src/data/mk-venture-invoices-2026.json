@@ -2392,6 +2392,42 @@
       "created_at": "2026-10-29T12:00:00Z"
     },
     {
+      "id": "exp_2026_045",
+      "expense_number": "EXP2611045",
+      "expense_date": "2026-11-05",
+      "category": "Cost Project",
+      "recipient_name": "Shopee — JoyEase (SPayLater 3x Claim Khai)",
+      "amount": 246.86,
+      "payment_method": "SPayLater (Claim Khai)",
+      "reference_number": "HotRC CT-6A x3",
+      "description": "3x HotRC Transmitter CT-6A + F-06A Receiver utk projek RC Mini Sumo Robot (SPayLater 3x RM 82.28/bln — Claim bulanan / lunas penuh bila RM 2,400 masuk)",
+      "created_at": "2026-11-05T12:00:00Z"
+    },
+    {
+      "id": "exp_2026_046",
+      "expense_number": "EXP2611046",
+      "expense_date": "2026-11-06",
+      "category": "Cost Project",
+      "recipient_name": "Cytron Technologies #558244 (SPayLater 3x Claim Khai)",
+      "amount": 1138.98,
+      "payment_method": "SPayLater (Claim Khai)",
+      "reference_number": "INV/2026/11/441",
+      "description": "3 set lengkap komponen RC Mini Sumo Robot (Invois RM 1,153.98 − Baucar RM 15 = RM 1,138.98; SPayLater 3x RM 379.66/bln)",
+      "created_at": "2026-11-06T12:00:00Z"
+    },
+    {
+      "id": "exp_2026_047",
+      "expense_number": "EXP2611047",
+      "expense_date": "2026-11-10",
+      "category": "Operating & Tools",
+      "recipient_name": "Cytron Technologies #558721 (SPayLater 3x Claim Khai)",
+      "amount": 101.13,
+      "payment_method": "SPayLater (Claim Khai)",
+      "reference_number": "INV/2026/11/559",
+      "description": "1x Soldering Iron Kit + Multimeter & 1m Wire 18AWG (Invois RM 96.80 + caj SPayLater RM 4.33; 3x RM 33.71/bln)",
+      "created_at": "2026-11-10T12:00:00Z"
+    },
+    {
       "id": "exp_2026_038",
       "expense_number": "EXP2611038",
       "expense_date": "2026-11-18",
