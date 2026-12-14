@@ -45,8 +45,13 @@ import {
   CloudSyncState,
   GDRIVE_MK_VENTURE_LINKS,
   loadInvoiceStoreFromSupabase,
+  pushFileToGoogleDrive,
   saveInvoiceStoreToSupabase,
 } from "./receipt-vault-db";
+import {
+  GDRIVE_FOLDER_IDS,
+  downloadGeneratedInvoicePdf,
+} from "./invoice-pdf-generator";
 
 type SubTab =
   | "invoices"
@@ -64,7 +69,7 @@ const SEED_INVOICE_NUMBERS = new Set(
 );
 
 const MONTH_OPTIONS = [
-  { value: "all", label: "Semua Bulan (Jan – Nov 2026)" },
+  { value: "all", label: "Semua Bulan (Jan – Dis 2026)" },
   { value: "2026-01", label: "Januari 2026" },
   { value: "2026-02", label: "Februari 2026" },
   { value: "2026-03", label: "Mac 2026" },
@@ -93,6 +98,7 @@ function getDefaultStore(): InvoiceStore {
 export function InvoicesView() {
   const [store, setStore] = useState<InvoiceStore>(getDefaultStore);
   const [cloudSync, setCloudSync] = useState<CloudSyncState>("checking");
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
   const [subTab, setSubTab] = useState<SubTab>("invoices");
   const [monthFilter, setMonthFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -504,6 +510,32 @@ export function InvoicesView() {
     });
   };
 
+  const handleDownloadGeneratedPdf = async (mode: "invoice" | "receipt", inv: Invoice) => {
+    const cust = customerMap[inv.customer_id];
+    const invItems = itemsByInvoice[inv.id] || [];
+    const { file, fileName } = downloadGeneratedInvoicePdf(
+      mode,
+      inv,
+      invItems,
+      cust,
+      store.lhdnProfile
+    );
+    setPdfNotice(`PDF dimuat turun: ${fileName}`);
+
+    if (store.driveSync?.webhookUrl && store.driveSync?.syncToken) {
+      const targetFolder =
+        mode === "receipt" ? GDRIVE_FOLDER_IDS.receipts2026 : GDRIVE_FOLDER_IDS.invoices2026;
+      const res = await pushFileToGoogleDrive(store.driveSync, file, fileName, targetFolder);
+      if (res.ok) {
+        setPdfNotice(
+          `PDF dimuat turun & auto-arkib ke Google Drive (${
+            mode === "receipt" ? "02_Resit_Rasmi" : "01_Invois_Jualan"
+          }): ${fileName}`
+        );
+      }
+    }
+  };
+
   const handleAddExpense = (exp: Expense) => {
     persistStore({
       ...store,
@@ -604,6 +636,18 @@ export function InvoicesView() {
       </div>
 
       {/* KPI Metrics */}
+      {pdfNotice && (
+        <div className="px-4 py-2.5 rounded-xl border border-[#C8E6D7] bg-[#EBF5F0] text-[#347A63] text-xs font-medium flex items-center justify-between gap-2">
+          <span>{pdfNotice}</span>
+          <button
+            type="button"
+            onClick={() => setPdfNotice(null)}
+            className="text-[#347A63] hover:text-[#0C2340] cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl border border-[#DCD7CC] p-4">
           <div className="flex items-center justify-between text-xs text-[#536B85] font-medium">
@@ -809,7 +853,7 @@ export function InvoicesView() {
                               Tanda Paid
                             </button>
                           )}
-                          {hasStaticPdf && (
+                          {hasStaticPdf ? (
                             <a
                               href={`/invoices-2026/${inv.invoice_number}.pdf`}
                               target="_blank"
@@ -819,6 +863,16 @@ export function InvoicesView() {
                               <Download className="w-3 h-3" />
                               PDF
                             </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadGeneratedPdf("invoice", inv)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0C2340] hover:bg-[#17365D] text-white text-[11px] font-medium cursor-pointer"
+                              title="Jana & muat turun PDF Invois (auto-arkib ke Google Drive jika aktif)"
+                            >
+                              <Download className="w-3 h-3" />
+                              PDF
+                            </button>
                           )}
                         </div>
                       </td>
@@ -903,7 +957,7 @@ export function InvoicesView() {
                             >
                               Lihat Resit
                             </button>
-                            {hasStaticPdf && (
+                            {hasStaticPdf ? (
                               <a
                                 href={`/receipts-2026/${rcpNo}.pdf`}
                                 target="_blank"
@@ -913,6 +967,16 @@ export function InvoicesView() {
                                 <Download className="w-3 h-3" />
                                 PDF Resit
                               </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadGeneratedPdf("receipt", inv)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#347A63] hover:bg-[#28614E] text-white text-[11px] font-medium cursor-pointer"
+                                title="Jana & muat turun PDF Resit Rasmi (auto-arkib ke Google Drive jika aktif)"
+                              >
+                                <Download className="w-3 h-3" />
+                                PDF Resit
+                              </button>
                             )}
                           </div>
                         </td>

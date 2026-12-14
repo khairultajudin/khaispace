@@ -362,7 +362,8 @@ export async function saveInvoiceStoreToSupabase(
 export async function pushFileToGoogleDrive(
   config: DriveSyncConfig,
   file: File,
-  customFileName?: string
+  customFileName?: string,
+  folderId?: string
 ): Promise<{ ok: boolean; fileId?: string; webViewLink?: string; error?: string }> {
   const url = config.webhookUrl?.trim();
   const token = config.syncToken?.trim();
@@ -384,6 +385,7 @@ export async function pushFileToGoogleDrive(
         fileName: customFileName || file.name,
         mimeType: file.type || "application/octet-stream",
         base64,
+        ...(folderId ? { folderId } : {}),
       }),
     });
 
