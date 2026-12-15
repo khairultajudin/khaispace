@@ -1,0 +1,56 @@
+{
+  "order_slug": "khairul",
+  "main_text": "KHAIRUL",
+  "subtitle_text": "",
+  "font_name": "Arial:style=Bold",
+  "subtitle_font_name": "Arial:style=Bold",
+  "auto_scaled_to_fit_plate": false,
+  "dimensions_mm": {
+    "base_width": 190.31,
+    "base_depth": 22.0,
+    "base_height_effective": 6.0,
+    "letter_height_effective": 28.0,
+    "letter_depth": 16.0,
+    "text_face_depth": 2.4,
+    "subtitle_height_effective": 0.0,
+    "total_standing_height": 32.24
+  },
+  "stl_bounds_mm": {
+    "base": {
+      "x": [
+        -95.16,
+        95.16
+      ],
+      "y": [
+        0.0,
+        32.24
+      ],
+      "z": [
+        0.0,
+        22.0
+      ]
+    },
+    "text": {
+      "x": [
+        -85.15,
+        85.15
+      ],
+      "y": [
+        6.0,
+        32.24
+      ],
+      "z": [
+        13.6,
+        16.0
+      ]
+    }
+  },
+  "bambu_a1_plate_fit_256mm": true,
+  "files": {
+    "base_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul\\base.stl",
+    "text_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul\\text.stl",
+    "preview_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul\\preview.stl",
+    "preview_front_png": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul\\preview_front.png",
+    "preview_angle_png": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul\\preview_angle.png"
+  }
+}

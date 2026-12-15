@@ -359,3 +359,4 @@ def generate_enclosure_base(spec: EnclosureBaseSpec | Mapping[str, Any]) -> Encl
         spec_sha256=validated.spec_sha256(),
         scad_sha256=scad_sha,
     )
+

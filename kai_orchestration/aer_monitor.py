@@ -12,6 +12,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from .agy_bridge import detect_auth_failure, resolve_agy_binary, resolve_workspace_paths
+from .token_reporter import report_usage
 
 
 def monitor_relay(
@@ -82,7 +83,7 @@ def monitor_relay(
 
     try:
         data = json.loads(out.strip())
-        return {
+        result = {
             "status": data.get("status", "SUCCESS"),
             "conversation_id": data.get("conversation_id") or conversation_id,
             "response": data.get("response", ""),
@@ -90,5 +91,14 @@ def monitor_relay(
             "usage": data.get("usage", {}),
             "duration_seconds": data.get("duration_seconds"),
         }
+        report_usage(
+            command=task,
+            usage=result["usage"],
+            status=result["status"],
+            workspace=win_dir,
+            model=data.get("model", "antigravity"),
+            duration_seconds=result["duration_seconds"],
+        )
+        return result
     except json.JSONDecodeError:
         return {"status": "SUCCESS", "conversation_id": conversation_id, "response": out.strip(), "error": None, "usage": {}, "duration_seconds": None}

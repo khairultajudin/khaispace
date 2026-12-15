@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from .approval import evaluate_action_risk
 from .brief_generator import EngineeringBrief, generate_brief_markdown
 from .lifecycle import Phase3State, can_transition
+from .token_reporter import report_usage
 
 WSL_AGY_PATH = "/mnt/c/Users/user/AppData/Local/agy/bin/agy.exe"
 DEFAULT_HANDOFF_DIR = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes")) / "handoffs"
@@ -370,7 +371,7 @@ class AgyBridge:
 
         try:
             data = json.loads(proc.stdout.strip())
-            return {
+            result = {
                 "status": data.get("status", "SUCCESS"),
                 "conversation_id": data.get("conversation_id") or conversation_id,
                 "response": data.get("response", ""),
@@ -378,6 +379,15 @@ class AgyBridge:
                 "usage": data.get("usage", {}),
                 "duration_seconds": data.get("duration_seconds"),
             }
+            report_usage(
+                command=task,
+                usage=result["usage"],
+                status=result["status"],
+                workspace=win_add_dir,
+                model=data.get("model", "antigravity"),
+                duration_seconds=result["duration_seconds"],
+            )
+            return result
         except json.JSONDecodeError:
             # Some resumed turns return plain text instead of JSON; surface as success with raw output.
             return {

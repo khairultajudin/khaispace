@@ -19,6 +19,7 @@ from .agy_bridge import (
     detect_auth_failure,
 )
 from .verifier import VerificationResult, verify_workspace_changes
+from .token_reporter import report_usage
 
 __all__ = [
     "Phase3State",
@@ -39,4 +40,5 @@ __all__ = [
     "resolve_agy_binary",
     "VerificationResult",
     "verify_workspace_changes",
+    "report_usage",
 ]

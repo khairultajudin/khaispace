@@ -1,0 +1,56 @@
+{
+  "order_slug": "cikgu_nabihah",
+  "main_text": "CIKGU NABIHAH",
+  "subtitle_text": "GURU SAINS",
+  "font_name": "Arial:style=Bold",
+  "subtitle_font_name": "Arial:style=Bold",
+  "auto_scaled_to_fit_plate": true,
+  "dimensions_mm": {
+    "base_width": 239.95,
+    "base_depth": 22.0,
+    "base_height_effective": 10.0,
+    "letter_height_effective": 19.9,
+    "letter_depth": 16.0,
+    "text_face_depth": 2.4,
+    "subtitle_height_effective": 5.2,
+    "total_standing_height": 28.52
+  },
+  "stl_bounds_mm": {
+    "base": {
+      "x": [
+        -119.97,
+        119.97
+      ],
+      "y": [
+        0.0,
+        28.52
+      ],
+      "z": [
+        0.0,
+        22.0
+      ]
+    },
+    "text": {
+      "x": [
+        -109.97,
+        109.97
+      ],
+      "y": [
+        2.39,
+        28.52
+      ],
+      "z": [
+        13.6,
+        22.4
+      ]
+    }
+  },
+  "bambu_a1_plate_fit_256mm": true,
+  "files": {
+    "base_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah\\base.stl",
+    "text_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah\\text.stl",
+    "preview_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah\\preview.stl",
+    "preview_front_png": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah\\preview_front.png",
+    "preview_angle_png": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah\\preview_angle.png"
+  }
+}
