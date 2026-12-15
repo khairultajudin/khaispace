@@ -414,11 +414,17 @@ export async function listGoogleDriveExpenseFiles(
     return { ok: false, files: [], error: "Sila masukkan Web App URL & Token terlebih dahulu." };
   }
   try {
-    const sep = url.includes("?") ? "&" : "?";
-    const res = await fetch(
-      `${url}${sep}action=list&token=${encodeURIComponent(token)}`,
-      { method: "GET" }
-    );
+    // Token must never appear in the URL (query strings leak via logs,
+    // browser history and referrers). Send it as a header and in the POST body
+    // because Google Apps Script Web Apps cannot read custom request headers.
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8",
+        "X-Sync-Token": token,
+      },
+      body: JSON.stringify({ token, action: "list" }),
+    });
     const data = (await res.json()) as {
       ok?: boolean;
       files?: DriveRemoteFile[];

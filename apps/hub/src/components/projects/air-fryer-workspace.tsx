@@ -83,7 +83,12 @@ export function AirFryerWorkspace() {
       });
     try {
       const saved = localStorage.getItem(CHECKLIST_KEY);
-      if (saved) setChecked(JSON.parse(saved));
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        queueMicrotask(() => {
+          if (!cancelled) setChecked(parsed);
+        });
+      }
     } catch {}
     return () => {
       cancelled = true;

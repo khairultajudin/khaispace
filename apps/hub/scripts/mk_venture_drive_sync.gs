@@ -26,46 +26,48 @@ function isAuthorized(token) {
 }
 
 /**
- * GET ?action=list&token=...
- * Senaraikan semua fail dalam folder 04_Resit_Perbelanjaan untuk ditarik masuk ke Hub.
+ * Senaraikan fail dalam folder 04_Resit_Perbelanjaan.
+ * Token tidak pernah diterima melalui URL/query string.
+ */
+function listExpenseFiles(folderId) {
+  const folder = DriveApp.getFolderById(folderId || FOLDER_ID_EXPENSES);
+  const iter = folder.getFiles();
+  const files = [];
+
+  while (iter.hasNext()) {
+    const f = iter.next();
+    if (f.isTrashed()) continue;
+    const id = f.getId();
+    files.push({
+      id: id,
+      name: f.getName(),
+      mimeType: f.getMimeType(),
+      size: f.getSize(),
+      createdAt: f.getDateCreated().toISOString(),
+      updatedAt: f.getLastUpdated().toISOString(),
+      webViewLink: "https://drive.google.com/file/d/" + id + "/view",
+      previewUrl: "https://drive.google.com/file/d/" + id + "/preview",
+      downloadUrl: "https://drive.google.com/uc?export=download&id=" + id,
+    });
+  }
+
+  files.sort(function (a, b) {
+    return b.updatedAt.localeCompare(a.updatedAt);
+  });
+
+  return { ok: true, folderId: folderId || FOLDER_ID_EXPENSES, files: files };
+}
+
+/**
+ * GET tidak lagi menerima token. Gunakan POST dengan token dalam header
+ * X-Sync-Token dan badan JSON (Apps Script tidak mendedahkan header, jadi
+ * token juga dihantar dalam badan untuk pengesahan di sisi skrip).
  */
 function doGet(e) {
-  try {
-    const params = (e && e.parameter) || {};
-    if (!isAuthorized(params.token)) {
-      return jsonResponse({ ok: false, error: "Unauthorized token" });
-    }
-
-    const folderId = params.folderId || FOLDER_ID_EXPENSES;
-    const folder = DriveApp.getFolderById(folderId);
-    const iter = folder.getFiles();
-    const files = [];
-
-    while (iter.hasNext()) {
-      const f = iter.next();
-      if (f.isTrashed()) continue;
-      const id = f.getId();
-      files.push({
-        id: id,
-        name: f.getName(),
-        mimeType: f.getMimeType(),
-        size: f.getSize(),
-        createdAt: f.getDateCreated().toISOString(),
-        updatedAt: f.getLastUpdated().toISOString(),
-        webViewLink: "https://drive.google.com/file/d/" + id + "/view",
-        previewUrl: "https://drive.google.com/file/d/" + id + "/preview",
-        downloadUrl: "https://drive.google.com/uc?export=download&id=" + id,
-      });
-    }
-
-    files.sort(function (a, b) {
-      return b.updatedAt.localeCompare(a.updatedAt);
-    });
-
-    return jsonResponse({ ok: true, folderId: folderId, files: files });
-  } catch (err) {
-    return jsonResponse({ ok: false, error: String(err) });
-  }
+  return jsonResponse({
+    ok: false,
+    error: "Token in URL is disabled. Use POST with action=list and X-Sync-Token header.",
+  });
 }
 
 /**
@@ -80,6 +82,10 @@ function doPost(e) {
 
     if (!isAuthorized(body.token)) {
       return jsonResponse({ ok: false, error: "Unauthorized token" });
+    }
+
+    if (body.action === "list") {
+      return jsonResponse(listExpenseFiles(body.folderId));
     }
 
     if (body.action === "upload") {

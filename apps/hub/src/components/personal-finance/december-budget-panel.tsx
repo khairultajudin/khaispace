@@ -193,13 +193,13 @@ export function DecemberBudgetPanel() {
       if (raw) {
         const parsed = JSON.parse(raw) as BudgetItem[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setItems(parsed);
+          queueMicrotask(() => setItems(parsed));
         }
       }
     } catch {
       // ignore storage errors
     }
-    setHydrated(true);
+    queueMicrotask(() => setHydrated(true));
   }, []);
 
   useEffect(() => {

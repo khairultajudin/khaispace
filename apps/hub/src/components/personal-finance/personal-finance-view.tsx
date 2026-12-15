@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -13,7 +13,7 @@ import {
   Search,
   Wallet,
 } from "lucide-react";
-import rawData from "../../data/personal-finance-2026.json";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { DecemberBudgetPanel } from "./december-budget-panel";
 
 interface CategoryRow {
@@ -113,7 +113,25 @@ interface FinancePayload {
   annual: AnnualData;
 }
 
-const DATA = rawData as unknown as FinancePayload;
+// Financial JSON used to be imported into the client bundle. It now lives in
+// apps/hub/private/financial-2026/ and is loaded at runtime from the
+// RLS-protected Supabase store (per-user), never shipped in the JS bundle.
+const EMPTY_FINANCE_PAYLOAD: FinancePayload = {
+  order: [],
+  months: {},
+  annual: {
+    months: [],
+    cimbInMonthly: [],
+    cimbOutMonthly: [],
+    odMonthly: [],
+    totalCimbIn: 0,
+    totalCimbOut: 0,
+    totalOd: 0,
+    latestClosingBal: 0,
+    latestCashBal: 0,
+    categoryRows: [],
+  },
+};
 
 type MonthSubTab = "summary" | "income" | "ledger" | "cash" | "tng";
 
@@ -155,17 +173,48 @@ function statusPillClass(status: string): string {
 }
 
 export function PersonalFinanceView() {
+  const [DATA, setDATA] = useState<FinancePayload>(EMPTY_FINANCE_PAYLOAD);
+  const [dataStatus, setDataStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [selectedPeriod, setSelectedPeriod] = useState<string>("annual");
   const [monthSubTab, setMonthSubTab] = useState<MonthSubTab>("summary");
   const [ledgerSearch, setLedgerSearch] = useState<string>("");
   const [ledgerStatus, setLedgerStatus] = useState<string>("all");
+
+  useEffect(() => {
+    let active = true;
+    async function loadPrivateFinance() {
+      try {
+        const supabase = getSupabaseBrowserClient();
+        // mk_venture_store is a private extension table absent from generated DB types.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data, error } = await (supabase as any)
+          .from("mk_venture_store")
+          .select("payload")
+          .eq("store_key", "personal-finance-2026")
+          .maybeSingle();
+        if (!active) return;
+        if (!error && data?.payload && typeof data.payload === "object") {
+          setDATA(data.payload as FinancePayload);
+          setDataStatus("ready");
+        } else {
+          setDataStatus("unavailable");
+        }
+      } catch {
+        if (active) setDataStatus("unavailable");
+      }
+    }
+    void loadPrivateFinance();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const activeMonth: MonthData | null =
     selectedPeriod === "annual" ? null : DATA.months[selectedPeriod] || null;
 
   const totalTransactionsAudited = useMemo(
     () => DATA.order.reduce((acc, k) => acc + (DATA.months[k]?.ledger.length || 0), 0),
-    []
+    [DATA]
   );
 
   const filteredLedger = useMemo(() => {
@@ -186,6 +235,13 @@ export function PersonalFinanceView() {
 
   return (
     <div className="space-y-6">
+      {dataStatus !== "ready" && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+          {dataStatus === "loading"
+            ? "Memuatkan data kewangan daripada storan persendirian…"
+            : "Data kewangan tidak tersedia. Rekod disimpan secara persendirian dan tidak lagi disertakan dalam bundle klien."}
+        </div>
+      )}
       {/* Header Banner */}
       <div className="bg-white rounded-xl border border-[#DCD7CC] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">

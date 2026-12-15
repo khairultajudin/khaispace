@@ -1,0 +1,48 @@
+name: Security checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [".", "apps/hub"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ${{ matrix.folder }}/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: ${{ matrix.folder }}
+      - name: npm audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: ${{ matrix.folder }}
+      - name: Lint
+        run: npm run lint
+        working-directory: ${{ matrix.folder }}
+      - name: Typecheck
+        run: npm run typecheck
+        working-directory: ${{ matrix.folder }}
+
+  edge-logic-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Node version (TypeScript stripping required)
+        run: node --version
+      - name: Edge function logic tests
+        run: node --test supabase/functions/token-usage/logic.test.ts
+      - name: Safe HTML tests
+        run: node --test apps/hub/src/lib/safe-html.test.ts

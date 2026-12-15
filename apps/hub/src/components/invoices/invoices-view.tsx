@@ -23,7 +23,6 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import seedData from "../../data/mk-venture-invoices-2026.json";
 import {
   Customer,
   DEFAULT_LHDN_PROFILE,
@@ -64,9 +63,10 @@ type SubTab =
 
 const STORAGE_KEY = "khai_hub_mk_invoices_v3";
 
-const SEED_INVOICE_NUMBERS = new Set(
-  (seedData.invoices as Invoice[]).map((inv) => inv.invoice_number)
-);
+// Financial seed data was moved out of the public bundle to
+// apps/hub/private/financial-2026/ (see README there). All invoices and receipts
+// are generated dynamically as PDF 1.4; authoritative data comes from the
+// RLS-protected Supabase store below.
 
 const MONTH_OPTIONS = [
   { value: "all", label: "Semua Bulan (Jan – Dis 2026)" },
@@ -86,10 +86,10 @@ const MONTH_OPTIONS = [
 
 function getDefaultStore(): InvoiceStore {
   return {
-    customers: seedData.customers as Customer[],
-    invoices: seedData.invoices as Invoice[],
-    items: seedData.items as InvoiceItem[],
-    expenses: seedData.expenses as Expense[],
+    customers: [],
+    invoices: [],
+    items: [],
+    expenses: [],
     quotations: [],
     lhdnProfile: DEFAULT_LHDN_PROFILE,
   };
@@ -110,9 +110,7 @@ export function InvoicesView() {
 
   // New invoice form state
   const [newCustomerMode, setNewCustomerMode] = useState<"existing" | "new">("existing");
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>(
-    (seedData.customers as Customer[])[0]?.id || ""
-  );
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string>("");
   const [newCustomerName, setNewCustomerName] = useState<string>("");
   const [newCustomerAddress, setNewCustomerAddress] = useState<string>("");
   const [newDate, setNewDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
@@ -126,27 +124,12 @@ export function InvoicesView() {
   useEffect(() => {
     let active = true;
     const hydrate = (parsed: Partial<InvoiceStore>): InvoiceStore | null => {
-      if (parsed && Array.isArray(parsed.invoices) && parsed.invoices.length >= seedData.invoices.length) {
-        const savedExpenses = parsed.expenses || (seedData.expenses as Expense[]);
-        const existingExpKeys = new Set(
-          savedExpenses.flatMap((e) => [e.id, e.expense_number])
-        );
-        const missingSeedExpenses = (seedData.expenses as Expense[]).filter(
-          (se) => !existingExpKeys.has(se.id) && !existingExpKeys.has(se.expense_number)
-        );
-        const mergedExpenses =
-          missingSeedExpenses.length > 0
-            ? [...savedExpenses, ...missingSeedExpenses].sort((a, b) =>
-                (a.expense_date || "").localeCompare(b.expense_date || "") ||
-                (a.expense_number || "").localeCompare(b.expense_number || "")
-              )
-            : savedExpenses;
-
+      if (parsed && Array.isArray(parsed.invoices)) {
         return {
-          customers: parsed.customers || (seedData.customers as Customer[]),
+          customers: Array.isArray(parsed.customers) ? parsed.customers : [],
           invoices: parsed.invoices,
-          items: parsed.items || (seedData.items as InvoiceItem[]),
-          expenses: mergedExpenses,
+          items: Array.isArray(parsed.items) ? parsed.items : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
           quotations: Array.isArray(parsed.quotations) ? parsed.quotations : [],
           lhdnProfile: parsed.lhdnProfile
             ? { ...DEFAULT_LHDN_PROFILE, ...parsed.lhdnProfile }
@@ -162,10 +145,14 @@ export function InvoicesView() {
       const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("khai_hub_mk_invoices_v2");
       if (saved) {
         const localHydrated = hydrate(JSON.parse(saved) as Partial<InvoiceStore>);
-        if (localHydrated) setStore(localHydrated);
+        if (localHydrated) {
+          queueMicrotask(() => {
+            if (active) setStore(localHydrated);
+          });
+        }
       }
     } catch {
-      // fallback to seed
+      // ignore storage errors
     }
 
     // 2. Authoritative Supabase Cloud hydration
@@ -616,14 +603,15 @@ export function InvoicesView() {
             Google Drive 2026
             <ExternalLink className="w-3 h-3 text-[#536B85]" />
           </a>
-          <a
-            href="/invoices-2026/INVOICE_LIST_2026.csv"
-            download="INVOICE_LIST_2026.csv"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD7CC] bg-[#FAF8F4] hover:bg-[#EFECE4] text-[#0C2340] text-xs font-medium transition-colors"
+          <button
+            type="button"
+            disabled
+            title="Rekod kewangan kini disimpan secara persendirian; muat turun awam dinyahaktifkan."
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD7CC] bg-[#F2F0EC] text-[#8A8F98] text-xs font-medium cursor-not-allowed"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#347A63]" />
-            Muat Turun CSV
-          </a>
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#8A8F98]" />
+            CSV (Persendirian)
+          </button>
           <button
             type="button"
             onClick={() => setShowNewModal(true)}
@@ -790,7 +778,6 @@ export function InvoicesView() {
                   const cust = customerMap[inv.customer_id];
                   const invItems = itemsByInvoice[inv.id] || [];
                   const summary = invItems.map((i) => i.description.split("\n")[0]).join(" + ");
-                  const hasStaticPdf = SEED_INVOICE_NUMBERS.has(inv.invoice_number);
                   return (
                     <tr key={inv.id} className="hover:bg-[#FAF8F4] transition-colors">
                       <td className="py-3 px-4 font-mono font-semibold text-[#0C2340] whitespace-nowrap">
@@ -853,27 +840,15 @@ export function InvoicesView() {
                               Tanda Paid
                             </button>
                           )}
-                          {hasStaticPdf ? (
-                            <a
-                              href={`/invoices-2026/${inv.invoice_number}.pdf`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0C2340] hover:bg-[#17365D] text-white text-[11px] font-medium"
-                            >
-                              <Download className="w-3 h-3" />
-                              PDF
-                            </a>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadGeneratedPdf("invoice", inv)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0C2340] hover:bg-[#17365D] text-white text-[11px] font-medium cursor-pointer"
-                              title="Jana & muat turun PDF Invois (auto-arkib ke Google Drive jika aktif)"
-                            >
-                              <Download className="w-3 h-3" />
-                              PDF
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadGeneratedPdf("invoice", inv)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0C2340] hover:bg-[#17365D] text-white text-[11px] font-medium cursor-pointer"
+                            title="Jana & muat turun PDF Invois (auto-arkib ke Google Drive jika aktif)"
+                          >
+                            <Download className="w-3 h-3" />
+                            PDF
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -927,7 +902,6 @@ export function InvoicesView() {
                     const invItems = itemsByInvoice[inv.id] || [];
                     const summary = invItems.map((i) => i.description.split("\n")[0]).join(" + ");
                     const rcpNo = getReceiptNumber(inv.invoice_number);
-                    const hasStaticPdf = SEED_INVOICE_NUMBERS.has(inv.invoice_number);
                     return (
                       <tr key={inv.id} className="hover:bg-[#FAF8F4] transition-colors">
                         <td className="py-3 px-4 font-mono font-bold text-[#347A63] whitespace-nowrap">
@@ -957,27 +931,15 @@ export function InvoicesView() {
                             >
                               Lihat Resit
                             </button>
-                            {hasStaticPdf ? (
-                              <a
-                                href={`/receipts-2026/${rcpNo}.pdf`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#347A63] hover:bg-[#28614E] text-white text-[11px] font-medium"
-                              >
-                                <Download className="w-3 h-3" />
-                                PDF Resit
-                              </a>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => handleDownloadGeneratedPdf("receipt", inv)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#347A63] hover:bg-[#28614E] text-white text-[11px] font-medium cursor-pointer"
-                                title="Jana & muat turun PDF Resit Rasmi (auto-arkib ke Google Drive jika aktif)"
-                              >
-                                <Download className="w-3 h-3" />
-                                PDF Resit
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadGeneratedPdf("receipt", inv)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#347A63] hover:bg-[#28614E] text-white text-[11px] font-medium cursor-pointer"
+                              title="Jana & muat turun PDF Resit Rasmi (auto-arkib ke Google Drive jika aktif)"
+                            >
+                              <Download className="w-3 h-3" />
+                              PDF Resit
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -1139,17 +1101,15 @@ export function InvoicesView() {
                 Pratonton Invois — {previewInvoice.invoice_number}
               </div>
               <div className="flex items-center gap-2">
-                {SEED_INVOICE_NUMBERS.has(previewInvoice.invoice_number) && (
-                  <a
-                    href={`/invoices-2026/${previewInvoice.invoice_number}.pdf`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DCD7CC] bg-white hover:bg-[#EFECE4] text-[#0C2340] text-xs font-medium"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    PDF Rasmi
-                  </a>
-                )}
+                <button
+                  type="button"
+                  onClick={() => handleDownloadGeneratedPdf("invoice", previewInvoice)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#DCD7CC] bg-white hover:bg-[#EFECE4] text-[#0C2340] text-xs font-medium cursor-pointer"
+                  title="Jana & muat turun PDF Invois (auto-arkib ke Google Drive jika aktif)"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  PDF Rasmi
+                </button>
                 <button
                   type="button"
                   onClick={handlePrintPreview}
@@ -1269,17 +1229,15 @@ export function InvoicesView() {
                 Pratonton Resit Rasmi — {getReceiptNumber(previewReceipt.invoice_number)}
               </div>
               <div className="flex items-center gap-2">
-                {SEED_INVOICE_NUMBERS.has(previewReceipt.invoice_number) && (
-                  <a
-                    href={`/receipts-2026/${getReceiptNumber(previewReceipt.invoice_number)}.pdf`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#C8E6D7] bg-white hover:bg-[#FAF8F4] text-[#347A63] text-xs font-semibold"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    PDF Resit Rasmi
-                  </a>
-                )}
+                <button
+                  type="button"
+                  onClick={() => handleDownloadGeneratedPdf("receipt", previewReceipt)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#C8E6D7] bg-white hover:bg-[#FAF8F4] text-[#347A63] text-xs font-semibold cursor-pointer"
+                  title="Jana & muat turun PDF Resit Rasmi (auto-arkib ke Google Drive jika aktif)"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  PDF Resit Rasmi
+                </button>
                 <button
                   type="button"
                   onClick={handlePrintPreview}

@@ -19,6 +19,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { renderSafeChapter } from "@/lib/safe-html";
 
 type MjTab = "overview" | "chapters" | "reader" | "characters" | "komik" | "docs";
 type CharSubTab = "grid" | "relationships" | "continuity";
@@ -714,8 +715,11 @@ export function MemburuJejakWorkspace() {
                     <div
                       className="text-[#1F2D3D] leading-[1.9] space-y-4 [&>p]:mb-4"
                       style={{ fontSize: `${fontSize}px` }}
-                      dangerouslySetInnerHTML={{ __html: readerChapters[readerIdx].content }}
-                    />
+                    >
+                      {renderSafeChapter(readerChapters[readerIdx].content).map((paragraph, idx) => (
+                        <p key={idx}>{paragraph}</p>
+                      ))}
+                    </div>
 
                     <div className="pt-6 border-t border-[#EFECE4] flex items-center justify-between">
                       <button

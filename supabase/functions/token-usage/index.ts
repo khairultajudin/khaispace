@@ -1,26 +1,48 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import {
+  GENERIC_DB_ERROR,
+  RateLimiter,
+  corsHeadersFor,
+  resolveAllowedOrigins,
+  workspaceScope,
+} from "./logic.ts";
 
 const OWNER_USER_ID = "eff55cc9-b4d1-47a4-98b3-dcdb587f4d95";
 const MAX_BODY_BYTES = 32 * 1024;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_SOURCES = new Set(["hermes", "antigravity"]);
 
-const CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-};
+const allowedOrigins = resolveAllowedOrigins(Deno.env.get("ALLOWED_ORIGINS"));
+// Basic in-process fixed-window limiter (60 requests/minute per client IP).
+// A distributed limiter (e.g. Upstash) is a follow-up if this function is scaled out.
+const rateLimiter = new RateLimiter(60, 60_000);
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      ...CORS_HEADERS,
-      "Content-Type": "application/json",
-      "Cache-Control": "no-store",
-    },
-  });
+function makeJsonResponse(origin: string | null) {
+  return (body: unknown, status = 200): Response =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: {
+        ...corsHeadersFor(origin, allowedOrigins),
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      },
+    });
+}
+
+// Workspace membership is resolved from the database using the verified user
+// identity. A workspace_id supplied by the caller is never trusted on its own.
+async function callerWorkspaceIds(
+  db: ReturnType<typeof createClient>,
+  userId: string,
+): Promise<string[]> {
+  const { data, error } = await db
+    .from("workspace_members")
+    .select("workspace_id")
+    .eq("user_id", userId)
+    .eq("status", "Active");
+  if (error) return []; // fail closed
+  return (data ?? []).map((row: { workspace_id: string }) => row.workspace_id);
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -40,7 +62,10 @@ async function authenticateRequest(
   supabaseUrl: string,
   anonKey: string,
   allowAnyAuthenticatedUser: boolean,
-): Promise<{ ok: true; actor: string } | { ok: false; status: number; error: string }> {
+): Promise<
+  | { ok: true; actor: string; userId: string | null }
+  | { ok: false; status: number; error: string }
+> {
   const authHeader = req.headers.get("authorization") ?? "";
   if (!authHeader.startsWith("Bearer ")) {
     return { ok: false, status: 401, error: "Missing Bearer authorization" };
@@ -53,7 +78,7 @@ async function authenticateRequest(
   // 1. Dedicated scoped machine token (stored in Supabase Edge Function secrets)
   const expectedToken = Deno.env.get("KAI_HUB_TOKEN")?.trim();
   if (expectedToken && timingSafeEqual(token, expectedToken)) {
-    return { ok: true, actor: "kai-machine-token" };
+    return { ok: true, actor: "kai-machine-token", userId: null };
   }
 
   // 2. Supabase Auth JWT (owner for writes; any authenticated Hub user for reads)
@@ -67,6 +92,7 @@ async function authenticateRequest(
         return {
           ok: true,
           actor: data.user.id === OWNER_USER_ID ? "owner-jwt" : "authenticated-user",
+          userId: data.user.id,
         };
       }
     }
@@ -103,12 +129,23 @@ function parseOptionalCost(
 }
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  const jsonResponse = makeJsonResponse(origin);
+
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
+    return new Response(null, { status: 204, headers: corsHeadersFor(origin, allowedOrigins) });
   }
 
   if (req.method !== "GET" && req.method !== "POST" && req.method !== "DELETE") {
     return jsonResponse({ error: "Method not allowed. Use GET, POST, or DELETE." }, 405);
+  }
+
+  const clientIp =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
+    "unknown";
+  if (!rateLimiter.check(`ip:${clientIp}`)) {
+    return jsonResponse({ error: "Too many requests" }, 429);
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -136,6 +173,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "GET") {
     const url = new URL(req.url);
     const sourceParam = url.searchParams.get("source")?.trim().toLowerCase();
+    const requestedWorkspaceId = url.searchParams.get("workspace_id")?.trim() || null;
     const limitParam = url.searchParams.get("limit");
 
     let limit = 200;
@@ -151,6 +189,26 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "source must be 'hermes' or 'antigravity'" }, 400);
     }
 
+    // Machine token is a trusted internal caller; JWT callers are restricted to
+    // workspaces they are actually an active member of.
+    let workspaceIds: string[] | null = null; // null = no filter (machine token)
+    if (auth.userId) {
+      const memberIds = await callerWorkspaceIds(db, auth.userId);
+      const scope = workspaceScope(memberIds, requestedWorkspaceId);
+      if (!scope.ok) {
+        return jsonResponse({ error: scope.error }, 403);
+      }
+      workspaceIds = scope.ids;
+      if (workspaceIds.length === 0) {
+        return jsonResponse({ data: [] });
+      }
+    } else if (requestedWorkspaceId) {
+      if (!UUID_RE.test(requestedWorkspaceId)) {
+        return jsonResponse({ error: "workspace_id must be a valid UUID" }, 400);
+      }
+      workspaceIds = [requestedWorkspaceId];
+    }
+
     let query = db
       .from("token_usage")
       .select(
@@ -162,10 +220,13 @@ Deno.serve(async (req: Request) => {
     if (sourceParam) {
       query = query.eq("source", sourceParam);
     }
+    if (workspaceIds) {
+      query = query.in("workspace_id", workspaceIds);
+    }
 
     const { data, error } = await query;
     if (error) {
-      return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ error: GENERIC_DB_ERROR }, 500);
     }
 
     return jsonResponse({ data: data ?? [] });
@@ -189,7 +250,7 @@ Deno.serve(async (req: Request) => {
     }
     const { error, count } = await db.from("token_usage").delete({ count: "exact" }).in("id", ids);
     if (error) {
-      return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ error: GENERIC_DB_ERROR }, 500);
     }
     return jsonResponse({ deleted: count ?? 0 });
   }
@@ -285,7 +346,7 @@ Deno.serve(async (req: Request) => {
     .single();
 
   if (error) {
-    return jsonResponse({ error: error.message }, 500);
+    return jsonResponse({ error: GENERIC_DB_ERROR }, 500);
   }
 
   return jsonResponse(data, 201);

@@ -40,7 +40,9 @@ export function QuotationsTab({
   const [previewQt, setPreviewQt] = useState<Quotation | null>(null);
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const defaultValidIso = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const defaultValidIso = new Date(new Date(todayIso).getTime() + 14 * 86400000)
+    .toISOString()
+    .slice(0, 10);
 
   const [qtDate, setQtDate] = useState(todayIso);
   const [validUntil, setValidUntil] = useState(defaultValidIso);
