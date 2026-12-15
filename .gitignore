@@ -48,3 +48,6 @@ apps/**/build/
 apps/**/.env*
 !apps/**/.env.example
 
+# Private local-only archives (never commit or publish)
+apps/hub/private/
+
