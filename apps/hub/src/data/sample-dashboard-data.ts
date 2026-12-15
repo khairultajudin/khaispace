@@ -16,7 +16,7 @@ export const SAMPLE_SUMMARY_METRICS: SummaryMetric[] = [
   {
     id: "total-projects",
     label: "Total Projects",
-    value: "8",
+    value: "7",
     sublabel: "Cataloged in repository",
     badgeText: "Cataloged",
     note: "All active, in-development, documented & planned projects",
@@ -24,10 +24,10 @@ export const SAMPLE_SUMMARY_METRICS: SummaryMetric[] = [
   {
     id: "active-projects",
     label: "Active Projects",
-    value: "5",
+    value: "4",
     sublabel: "Ongoing maintenance / dev",
     badgeText: "In Progress",
-    note: "Website (Prod), Hub (Dev), BizTrack (Active), Memburu Jejak (Active), PixelPop (Active)",
+    note: "Website (Prod), Hub (Dev), BizTrack (Active), Memburu Jejak (Active)",
   },
   {
     id: "pending-tasks",
@@ -168,27 +168,6 @@ export const CATALOGED_PROJECTS: HubProject[] = [
       techStack: "Custom HTML5 Reader Engine, Character Bible JSON, Panel Imagery",
       deliveryModel: "In-Tree Interactive Comic Reader & Dossier Browser",
       repositoryPath: "public/projects/memburu-jejak/ (reader.html, dashboard.html, Komik/)",
-      verificationStatus: "Verified In-Tree",
-      pathStatus: "Verified Filesystem Path",
-      stackStatus: "Active Implementation",
-    },
-  },
-  {
-    id: "pixelpop",
-    title: "PixelPop",
-    category: "Hardware Showcase",
-    status: "Active",
-    location: "public/projects/pixelpop",
-    description:
-      "Physical computing product showcase with interactive exploded CAD diagrams and 3D enclosure renders.",
-    tags: ["Hardware CAD", "3D Renders", "Interactive Showcase"],
-    fullDescription:
-      "Product showcase website demonstrating physical computing hardware designs. Features detailed 3D enclosure CAD exploded diagrams, technical assembly breakdowns, and rendered aesthetic visuals.",
-    metadata: {
-      scope: "Industrial Design & Hardware Visualization",
-      techStack: "Static HTML5, High-Resolution CAD Renders",
-      deliveryModel: "Interactive Product Showcase Page",
-      repositoryPath: "public/projects/pixelpop/ (index.html, assets/)",
       verificationStatus: "Verified In-Tree",
       pathStatus: "Verified Filesystem Path",
       stackStatus: "Active Implementation",

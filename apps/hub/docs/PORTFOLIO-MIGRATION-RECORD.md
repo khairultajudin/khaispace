@@ -20,7 +20,7 @@ All 7 portfolio entries from the former `src/content/projects.ts` were inserted 
 | `memburu-jejak` | Memburu Jejak: Langkah Pertama | Creative & Publishing | Production | `/portfolio/memburu-jejak/` (`cover_front.jpg`, `index.html`, `reader.html`, `komik_reader.html`, comic PDF, docs) |
 | `biztrack` | BizTrack: Sistem Pengurusan Operasi & Yuran | Business & Operations | Production | `/portfolio/biztrack/` (`index.html`, dashboard & analytics screenshots) |
 | `hidroponik` | Hab Hidroponik: Pak Choy, Salad Framoc & Direktori Tanaman | Research & Experiments | Active | `/portfolio/hidroponik/` (`index.html`, `salad.html`, `tanaman.html`, 40+ progress photos) |
-| `pixelpop` | PixelPop: Mainan Refleks & Memori | IoT & Electronics | In Development | `/portfolio/pixelpop/` (`index.html`, CAD exploded & pod renders) |
+| `pixelpop` | PixelPop: Mainan Refleks & Memori | IoT & Electronics | Dipadam (2026-12-15) | Dipadam: `/portfolio/pixelpop/` (`index.html`, CAD exploded & pod renders) telah dibuang daripada repo |
 | `air-fryer-dashboard` | Air Fryer Dada Ayam Chef | Software & Web Development | Production | `/portfolio/air-fryer-dashboard/index.html` |
 | `smart-rain-gauge` | Smart Rain Gauge | IoT & Electronics | Planning | Concept only (no filesystem assets) |
 | `3d-printing-prototyping` | 3D Printing & Prototyping | Research & Experiments | Planning | Concept only (`Bambu_Lab_A1_Combo_Workshop.pptx` moved locally to `apps/hub/public/portfolio/3d-printing-prototyping/`) |
