@@ -489,3 +489,4 @@ def validate_enclosure_lid_dimensions(
         screw_hole_centers_xy_mm=tuple(hole_centers),
         total_height_mm=lid_thickness_mm + skirt_depth_mm,
     )
+

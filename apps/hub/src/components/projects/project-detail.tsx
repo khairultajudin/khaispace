@@ -24,6 +24,11 @@ import { HubProject } from "../../types/dashboard";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { fetchProjectContext, type ProjectContextSummary } from "@/lib/supabase/projects-service";
 import { formatMYR } from "@/utils/finance-utils";
+import { MemburuJejakWorkspace } from "./memburu-jejak-workspace";
+import { HidroponikWorkspace } from "./hidroponik-workspace";
+import { AirFryerWorkspace } from "./air-fryer-workspace";
+import { BizTrackWorkspace } from "./biztrack-workspace";
+import { KaiWorkspace } from "./kai-workspace";
 
 interface ProjectDetailProps {
   project: HubProject;
@@ -50,6 +55,24 @@ export function ProjectDetail({
   const [contextSummary, setContextSummary] = useState<ProjectContextSummary | null>(null);
   const [isContextLoading, setIsContextLoading] = useState(true);
   const isArchived = Boolean(project.metadata?.archived);
+  const isMemburuJejak =
+    project.title.toLowerCase().includes("memburu jejak") ||
+    Boolean(project.metadata?.archiveUrl?.includes("memburu-jejak"));
+  const isHidroponik =
+    project.title.toLowerCase().includes("hidroponik") ||
+    Boolean(project.metadata?.archiveUrl?.includes("hidroponik"));
+  const isAirFryer =
+    project.title.toLowerCase().includes("air fryer") ||
+    Boolean(project.metadata?.archiveUrl?.includes("air-fryer"));
+  const isBizTrack =
+    project.title.toLowerCase().includes("biztrack") ||
+    Boolean(project.metadata?.archiveUrl?.includes("biztrack"));
+  const isKai =
+    project.title.toLowerCase().includes("ai assistant") ||
+    project.title.toLowerCase().startsWith("kai") ||
+    project.title.toLowerCase().includes("kai ");
+  const hasNativeWorkspace =
+    isMemburuJejak || isHidroponik || isAirFryer || isBizTrack || isKai;
   const isPlanned =
     project.status === "Planning" ||
     project.metadata?.verificationStatus === "Planned / Not Yet Implemented";
@@ -146,6 +169,13 @@ export function ProjectDetail({
           </div>
         )}
       </div>
+
+      {/* Merged Native Project Workspaces (replaces separate Preserved Archive) */}
+      {isMemburuJejak && <MemburuJejakWorkspace />}
+      {isHidroponik && <HidroponikWorkspace />}
+      {isAirFryer && <AirFryerWorkspace />}
+      {isBizTrack && <BizTrackWorkspace />}
+      {isKai && <KaiWorkspace />}
 
       {/* Main Project Header Card */}
       <div className="p-6 sm:p-8 rounded-lg border border-[#DCD7CC] bg-[#FFFFFF] shadow-xs space-y-4">
@@ -247,7 +277,7 @@ export function ProjectDetail({
               </div>
             )}
 
-            {project.metadata?.archiveUrl && (
+            {project.metadata?.archiveUrl && !hasNativeWorkspace && (
               <div>
                 <div className="text-[#536B85] font-medium mb-1.5">
                   Preserved Private Portfolio Archive:

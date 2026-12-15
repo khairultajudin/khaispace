@@ -272,3 +272,4 @@ def generate_enclosure_lid(spec: EnclosureLidSpec | Mapping[str, Any]) -> Enclos
         spec_sha256=validated.spec_sha256(),
         scad_sha256=scad_sha,
     )
+

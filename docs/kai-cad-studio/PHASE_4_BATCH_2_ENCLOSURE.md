@@ -114,3 +114,4 @@ Each item in `cable_openings` is a strictly validated JSON object:
 
 - **No Structural, Thermal, or IP/Waterproof Certification:** Geometric validation (`MIN_WALL_THICKNESS_MM = 0.2 mm`) verifies manifold CAD solids only — not ingress protection (IP rating), waterproofing, EMI shielding, thermal dissipation, or mechanical load strength.
 - **Out of Scope for Batch 2:** Multi-part assembly scenes, fastener/thread geometry, hinges, snap-fits, PCB mounting auto-import, TinkerCAD browser automation, and Khai Space Hub synchronization.
+

@@ -1,0 +1,48 @@
+[00:13:39] October insight driver started
+[00:13:39] Workspace: /mnt/e/KAI AI/Cytron Insights
+[00:13:39] October insight running... elapsed 0s
+[00:14:09] October insight running... elapsed 30s
+[00:14:39] October insight running... elapsed 60s
+[00:15:09] October insight running... elapsed 90s
+[00:15:39] October insight running... elapsed 120s
+[00:16:09] October insight running... elapsed 150s
+[00:16:40] October insight running... elapsed 180s
+[00:17:10] October insight running... elapsed 210s
+[00:17:40] October insight running... elapsed 240s
+[00:18:10] October insight running... elapsed 270s
+[00:18:40] October insight running... elapsed 300s
+[00:19:10] October insight running... elapsed 330s
+[00:19:40] October insight running... elapsed 360s
+[00:20:10] October insight running... elapsed 390s
+[00:20:40] October insight running... elapsed 420s
+[00:21:10] October insight running... elapsed 450s
+[00:21:40] October insight running... elapsed 480s
+[00:22:10] October insight running... elapsed 510s
+[00:22:40] October insight running... elapsed 540s
+[00:23:10] October insight running... elapsed 570s
+[00:23:40] October insight running... elapsed 600s
+[00:24:10] October insight running... elapsed 630s
+[00:24:40] October insight running... elapsed 660s
+[00:25:10] October insight running... elapsed 690s
+[00:25:40] October insight running... elapsed 720s
+[00:26:10] October insight running... elapsed 750s
+[00:26:40] status=SUCCESS conv=2c9c25be-34f8-400b-9334-8cef5b6288e4
+[00:26:40] response: Completed the full October 2026 monthly customer-insights summary by extracting and aggregating all 31 PDFs and visually inspecting all 23 dashboard screenshots in `PDFs/10-Oct/`, cross-checked against [cytron-customer-insights.md](file:///E:/KAI%20AI/Cytron%20Insights/cytron-customer-insights.md) and formatted to match [cytron-monthly-summary-2026-09.md](file:///E:/KAI%20AI/Cytron%20Insights/Monthly%20Insights/cytron-monthly-summary-2026-09.md).
+
+### 1. Files Changed
+- **Updated (overwrote partial 1–12 Oct draft):** [cytron-monthly-summary-2026-10.md](file:///E:/KAI%20AI/Cytron%20Insights/Monthly%20Insights/cytron-monthly-summary-2026-10.md) (265 lines, full 1–31 Oct 2026 summary with all September template sections + complete 22-day daily sentiment table, Support AI Chatbot performance table, and Jan–Oct comparison table).
+
+### 2. Final Coverage Totals
+- **Source files processed:** **54 files** in `PDFs/10-Oct/`
+  - **22** daily MessageBird insight PDFs (`2026-10-01` – `2026-10-30`, all weekdays; 31 Oct is Saturday)
+  - **4** weekly insight PDFs (`26 Sep – 02 Oct`, `10–16 Oct`, `17–23 Oct`, `24–30 Oct`; note: `03–09 Oct` has no weekly PDF and is covered via its 5 daily PDFs)
+  - **5** Support AI Chatbot analytics PDFs (`26 Sep – 29 Oct`)
+  - **23** visual daily dashboard JPGs (infographic summaries mirroring the same 22 daily PDFs, with `13 Oct` saved twice and minor render typos on the `05 Oct` and `28 Oct` cards — deduplicated against the official PDFs)
+- **Conversation totals:** **1,118** daily MessageBird conversations + **138** Support AI Chatbot conversations (912 messages) = **~1,256 combined deduplicated conversations** (4 weekly PDFs cover 997 conversations excluding 03–09 Oct).
+
+### 3. Five Key Findings for October 2026
+1. **Strong bookend sentiment with a mid-month operational dip:** All four weekly reports rated **😊 Happy (0.60–0.69)**, with Weeks 1 and 4 tying the **best weekly score of 2026 (0.69)** and `14 Oct` peaking at **65% positive / 0% negative**; mid-month negativity rose to 11% weekly (`18%` peak on `13 Oct`) due to stock-sync checkout blocks, GDEX delays, and payment errors.
+2. **Stock shortages reclaimed #1 (63x daily / 35x weekly):** Raspberry Pi 5, Pi Zero 2W, CM5, and camera backorders (some pushed to December) — compounded by website stock-sync failures showing sold-out items as in-stock and late "Notify Me" alerts — pushed availability back above shipping and quotations.
+3. **Quotation / School LO is the #1 customer question (86x daily / 68x weekly):** Slow sales turnaround (including a 13-day delay while a rep was on leave) and manual chat-to-email redirection made a **self-service online quotation portal (3 votes, P1)** and dedicated **School LO/LPO landing page** the highest-impact opportunities.
+4. **"Unsupported message type" hit a 10-month high (49x daily bugs, 61% of all daily bug volume):** MessageBird WhatsApp/Instagram reaction errors and returning Instagram raw JSON webhook leaks (3x P2) remained unresol
+[00:26:40] DRIVER DONE

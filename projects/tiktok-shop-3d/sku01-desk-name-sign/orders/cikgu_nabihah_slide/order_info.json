@@ -1,0 +1,80 @@
+{
+  "order_slug": "cikgu_nabihah_slide",
+  "style": "slide",
+  "style_label": "Gaya A — Executive Slide-In Plaque",
+  "main_text": "CIKGU NABIHAH",
+  "subtitle_text": "GURU SAINS",
+  "icon": "none",
+  "font_name": "Rockwell:style=Bold",
+  "subtitle_font_name": "Arial:style=Bold",
+  "auto_scaled_to_fit": false,
+  "dimensions_mm": {
+    "stand_length": 200.0,
+    "stand_angle_deg": 72.0,
+    "stand_slot_height": 47.3,
+    "slot_clearance": 0.4,
+    "plate_length": 199.0,
+    "plate_height": 46.5,
+    "plate_thickness": 2.6,
+    "text_flush_depth": 0.6,
+    "main_font_size_effective": 14.5,
+    "main_text_width": 170.53,
+    "main_text_height": 14.06,
+    "subtitle_font_size_effective": 7.2,
+    "subtitle_text_width": 62.69
+  },
+  "stl_bounds_mm": {
+    "stand": {
+      "x": [
+        -7.04,
+        34.0
+      ],
+      "y": [
+        0.0,
+        52.79
+      ],
+      "z": [
+        0.0,
+        200.0
+      ]
+    },
+    "plate_body": {
+      "x": [
+        -99.5,
+        99.5
+      ],
+      "y": [
+        -23.25,
+        23.25
+      ],
+      "z": [
+        0.0,
+        2.6
+      ]
+    },
+    "plate_text": {
+      "x": [
+        -85.26,
+        85.26
+      ],
+      "y": [
+        -12.62,
+        12.99
+      ],
+      "z": [
+        0.0,
+        0.6
+      ]
+    }
+  },
+  "bambu_a1_plate_fit_256mm": true,
+  "ams_lite_color_layers_plate": "3 lapisan pertama @ 0.20mm (Z=0.0..0.6mm tertelangkup)",
+  "files": {
+    "stand_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah_slide\\stand.stl",
+    "plate_body_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah_slide\\plate_body.stl",
+    "plate_text_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah_slide\\plate_text.stl",
+    "preview_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah_slide\\preview.stl",
+    "preview_front_png": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah_slide\\preview_front.png",
+    "preview_angle_png": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\cikgu_nabihah_slide\\preview_angle.png"
+  }
+}

@@ -698,3 +698,4 @@ def validate_enclosure_base_dimensions(
         boss_centers_xy_mm=tuple(boss_centers),
         cable_openings=tuple(cable_openings),
     )
+

@@ -1,0 +1,60 @@
+{
+  "order_slug": "khairul_wedge",
+  "style": "wedge",
+  "style_label": "Gaya B — Classic Framed Wedge",
+  "main_text": "KHAIRUL",
+  "subtitle_text": "FOUNDER • KHAI SPACE",
+  "font_name": "Georgia:style=Bold",
+  "subtitle_font_name": "Georgia:style=Bold",
+  "auto_scaled_to_fit": false,
+  "dimensions_mm": {
+    "wedge_length": 200.0,
+    "wedge_height": 45.0,
+    "wedge_angle_deg": 65.0,
+    "wedge_base_depth": 38.0,
+    "accent_relief_depth": 1.5,
+    "main_font_size_effective": 14.5,
+    "main_text_width": 104.72,
+    "main_text_height": 14.53,
+    "subtitle_font_size_effective": 7.0,
+    "subtitle_text_width": 128.43
+  },
+  "stl_bounds_mm": {
+    "wedge_body": {
+      "x": [
+        -100.0,
+        100.0
+      ],
+      "y": [
+        0.0,
+        38.0
+      ],
+      "z": [
+        0.0,
+        45.0
+      ]
+    },
+    "wedge_accent": {
+      "x": [
+        -98.4,
+        98.4
+      ],
+      "y": [
+        -0.68,
+        20.31
+      ],
+      "z": [
+        1.45,
+        44.18
+      ]
+    }
+  },
+  "bambu_a1_plate_fit_256mm": true,
+  "files": {
+    "wedge_body_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul_wedge\\wedge_body.stl",
+    "wedge_accent_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul_wedge\\wedge_accent.stl",
+    "preview_stl": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul_wedge\\preview.stl",
+    "preview_front_png": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul_wedge\\preview_front.png",
+    "preview_angle_png": "E:\\KhaiSpace\\projects\\tiktok-shop-3d\\sku01-desk-name-sign\\orders\\khairul_wedge\\preview_angle.png"
+  }
+}

@@ -2096,7 +2096,7 @@
       "expense_number": "EXP2607012",
       "expense_date": "2026-07-22",
       "category": "Office & Admin",
-      "recipient_name": "Sign House Advertising (Pending Claim Khai)",
+      "recipient_name": "Sign House Advertising (Reimbursed Khai 30-Nov)",
       "amount": 40.0,
       "payment_method": "Personal Advance (Khai)",
       "reference_number": "CIMB Khai 22/07/2026",
@@ -2252,7 +2252,7 @@
       "expense_number": "EXP2609025",
       "expense_date": "2026-09-29",
       "category": "Cost Project Electronics",
-      "recipient_name": "Cytron Technologies (Pending Claim Khai)",
+      "recipient_name": "Cytron Technologies (Reimbursed Khai 30-Nov)",
       "amount": 70.24,
       "payment_method": "Personal Advance (Khai)",
       "reference_number": "Cytron #551142",
@@ -2372,7 +2372,7 @@
       "expense_number": "EXP2610035",
       "expense_date": "2026-10-29",
       "category": "3D Printer Parts",
-      "recipient_name": "Shopee — Smith3D & UniTak3D (Pending Claim Khai)",
+      "recipient_name": "Shopee — Smith3D & UniTak3D (Reimbursed Khai 30-Nov)",
       "amount": 170.35,
       "payment_method": "Personal Advance (Khai)",
       "reference_number": "SPayLater Bil Okt",
@@ -2384,12 +2384,48 @@
       "expense_number": "EXP2610036",
       "expense_date": "2026-10-29",
       "category": "3D Printer Filament",
-      "recipient_name": "Shopee — Creality Official Store (Pending Claim Khai)",
+      "recipient_name": "Shopee — Creality Official Store (Reimbursed Khai 30-Nov)",
       "amount": 168.7,
       "payment_method": "Personal Advance (Khai)",
       "reference_number": "SPayLater Bil Okt",
       "description": "Creality Ender-PLA 3D Printer Filament x6",
       "created_at": "2026-10-29T12:00:00Z"
+    },
+    {
+      "id": "exp_2026_045",
+      "expense_number": "EXP2611045",
+      "expense_date": "2026-11-05",
+      "category": "Cost Project",
+      "recipient_name": "Shopee — JoyEase (SPayLater 3x Claim Khai)",
+      "amount": 246.86,
+      "payment_method": "SPayLater (Claim Khai)",
+      "reference_number": "HotRC CT-6A x3",
+      "description": "3x HotRC Transmitter CT-6A + F-06A Receiver utk projek RC Mini Sumo Robot (SPayLater 3x RM 82.28/bln — Claim bulanan / lunas penuh bila RM 2,400 masuk)",
+      "created_at": "2026-11-05T12:00:00Z"
+    },
+    {
+      "id": "exp_2026_046",
+      "expense_number": "EXP2611046",
+      "expense_date": "2026-11-06",
+      "category": "Cost Project",
+      "recipient_name": "Cytron Technologies #558244 (SPayLater 3x Claim Khai)",
+      "amount": 1138.98,
+      "payment_method": "SPayLater (Claim Khai)",
+      "reference_number": "INV/2026/11/441",
+      "description": "3 set lengkap komponen RC Mini Sumo Robot (Invois RM 1,153.98 − Baucar RM 15 = RM 1,138.98; SPayLater 3x RM 379.66/bln)",
+      "created_at": "2026-11-06T12:00:00Z"
+    },
+    {
+      "id": "exp_2026_047",
+      "expense_number": "EXP2611047",
+      "expense_date": "2026-11-10",
+      "category": "Operating & Tools",
+      "recipient_name": "Cytron Technologies #558721 (SPayLater 3x Claim Khai)",
+      "amount": 101.13,
+      "payment_method": "SPayLater (Claim Khai)",
+      "reference_number": "INV/2026/11/559",
+      "description": "1x Soldering Iron Kit + Multimeter & 1m Wire 18AWG (Invois RM 96.80 + caj SPayLater RM 4.33; 3x RM 33.71/bln)",
+      "created_at": "2026-11-10T12:00:00Z"
     },
     {
       "id": "exp_2026_038",
@@ -2402,6 +2438,18 @@
       "reference_number": "QR82184294",
       "description": "Postage",
       "created_at": "2026-11-18T12:00:00Z"
+    },
+    {
+      "id": "exp_2026_043",
+      "expense_number": "EXP2611043",
+      "expense_date": "2026-11-19",
+      "category": "AI & API Subscription",
+      "recipient_name": "DeepSeek (Claim Khai)",
+      "amount": 8.87,
+      "payment_method": "Claim Khai (CIMB)",
+      "reference_number": "USD 2.12",
+      "description": "DeepSeek API untuk Hermes (USD 2.12 — dibayar melalui CIMB Khai; claim selesai 30-Nov)",
+      "created_at": "2026-11-19T12:00:00Z"
     },
     {
       "id": "exp_2026_039",
@@ -2450,6 +2498,18 @@
       "reference_number": "M2U 23/11/2026",
       "description": "Loan Rumah October",
       "created_at": "2026-11-23T12:00:00Z"
+    },
+    {
+      "id": "exp_2026_044",
+      "expense_number": "EXP2611044",
+      "expense_date": "2026-11-30",
+      "category": "Office & Admin",
+      "recipient_name": "Yap Stationery & Office",
+      "amount": 10.0,
+      "payment_method": "DuitNow QR",
+      "reference_number": "QR80352728",
+      "description": "Alat tulis / keperluan pejabat (DuitNow QR M2U 30-Nov-2026)",
+      "created_at": "2026-11-30T12:00:00Z"
     }
   ]
 }
