@@ -415,13 +415,13 @@ export async function listGoogleDriveExpenseFiles(
   }
   try {
     // Token must never appear in the URL (query strings leak via logs,
-    // browser history and referrers). Send it as a header and in the POST body
-    // because Google Apps Script Web Apps cannot read custom request headers.
+    // browser history and referrers). Use text/plain without custom headers
+    // to avoid CORS preflight (OPTIONS) on Google Apps Script Web Apps;
+    // the token is sent in the POST JSON body.
     const res = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "text/plain;charset=utf-8",
-        "X-Sync-Token": token,
       },
       body: JSON.stringify({ token, action: "list" }),
     });
