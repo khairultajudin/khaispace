@@ -1,3 +1,4 @@
+import { bijaklokaEnDictionary } from "@/i18n/dictionaries/bijakloka-en";
 import type { SiteDictionary } from "@/i18n/types";
 
 export const enDictionary = {
@@ -21,6 +22,16 @@ export const enDictionary = {
       title: "Page Not Found | Khai Space",
       description:
         "The page you are looking for may have moved or is not part of the current site.",
+    },
+    bijaklokaPrivacy: {
+      title: "BijakLoka Privacy Policy | Khai Space",
+      description:
+        "PDPA Malaysia and Google Play Families privacy policy for the BijakLoka bilingual educational app operated by MK VENTURE MAKER SOLUTION.",
+    },
+    bijaklokaDeleteAccount: {
+      title: "Delete BijakLoka Account & Data | Khai Space",
+      description:
+        "Instructions and parent verification request form to permanently delete your BijakLoka account and all associated child learning data.",
     },
   },
   common: {
@@ -169,4 +180,5 @@ export const enDictionary = {
         "I would like to discuss a project with Khai Space.",
     },
   },
+  bijakloka: bijaklokaEnDictionary,
 } as const satisfies SiteDictionary;

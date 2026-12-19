@@ -1,3 +1,4 @@
+import { bijaklokaMsDictionary } from "@/i18n/dictionaries/bijakloka-ms";
 import type { SiteDictionary } from "@/i18n/types";
 
 export const msDictionary = {
@@ -21,6 +22,16 @@ export const msDictionary = {
       title: "Halaman Tidak Ditemui | Khai Space",
       description:
         "Halaman yang anda cari mungkin telah dipindahkan atau tiada dalam versi laman semasa.",
+    },
+    bijaklokaPrivacy: {
+      title: "Dasar Privasi BijakLoka | Khai Space",
+      description:
+        "Dasar Privasi PDPA Malaysia dan Google Play Families bagi aplikasi pendidikan dwibahasa BijakLoka kendalian MK VENTURE MAKER SOLUTION.",
+    },
+    bijaklokaDeleteAccount: {
+      title: "Padam Akaun & Data BijakLoka | Khai Space",
+      description:
+        "Panduan dan borang pengesahan ibu bapa untuk memadam akaun BijakLoka serta semua data pembelajaran anak secara kekal.",
     },
   },
   common: {
@@ -171,4 +182,5 @@ export const msDictionary = {
         "Saya ingin berbincang mengenai projek bersama Khai Space.",
     },
   },
+  bijakloka: bijaklokaMsDictionary,
 } as const satisfies SiteDictionary;
