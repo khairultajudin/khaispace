@@ -4,7 +4,7 @@ Public website for **Khai Space** — an independent digital studio in Malaysia 
 
 ## Stack
 
-- Next.js `16.3.8` (App Router, `output: "export"`, `images: { unoptimized: true }`)
+- Next.js `16.5.1` (App Router, `output: "export"`, `images: { unoptimized: true }`)
 - React `19.2.8` & TypeScript (`strict: true`)
 - Tailwind CSS `v4`
 - Static bilingual (`EN | BM`, default `EN`) deployed to Cloudflare Pages (`out/`)

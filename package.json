@@ -7,8 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "node --import ./tests/register-alias.mjs --test tests/*.test.ts"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.functions.json",
+    "test": "node --import ./tests/register-alias.mjs --test tests/*.test.ts",
+    "typecheck:functions": "tsc -p tsconfig.functions.json",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:tables:local": "wrangler d1 execute DB --local --command \"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\"",
+    "db:reset:local": "node -e \"require('node:fs').rmSync('.wrangler/state/v3/d1',{recursive:true,force:true})\"",
+    "pages:dev": "wrangler pages dev"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",
@@ -17,13 +22,15 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.176.0"
   }
 }

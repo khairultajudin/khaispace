@@ -1,0 +1,67 @@
+# Cloudflare Pages config for khaispace.com. NO SECRETS IN THIS FILE.
+# Secrets (BILLPLZ_API_KEY, BILLPLZ_SIGNATURE_KEY) go in Pages > Settings > Variables and Secrets
+# per environment, or in a local .dev.vars (git-ignored).
+# Once this file exists, Pages treats it as the source of truth for bindings and plain vars.
+name = "khaispace"                    # MUST equal the Pages project name in the Cloudflare dashboard
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-18"
+
+# --- Local development (wrangler pages dev / d1 --local). IDs are placeholders, used only on this PC.
+[[d1_databases]]
+binding = "DB"
+database_name = "khaispace-shop-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "UPLOADS_BUCKET"
+bucket_name = "khaispace-shop-uploads-local"
+
+[[r2_buckets]]
+binding = "DIGITAL_ASSETS_BUCKET"
+bucket_name = "khaispace-shop-digital-local"
+
+[vars]
+SITE_BASE_URL = "http://localhost:8788"
+PAYMENT_PROVIDER = "billplz"
+BILLPLZ_BASE_URL = "https://www.billplz-sandbox.com/api/v3"
+
+# --- Preview deployments (branches such as feat/shop-fasa1): separate DB and buckets, sandbox payments.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "khaispace-shop-preview"
+database_id = "<PREVIEW_D1_DATABASE_ID>"   # from: wrangler d1 create khaispace-shop-preview (ID is not a secret)
+migrations_dir = "migrations"
+
+[[env.preview.r2_buckets]]
+binding = "UPLOADS_BUCKET"
+bucket_name = "khaispace-shop-uploads-preview"
+
+[[env.preview.r2_buckets]]
+binding = "DIGITAL_ASSETS_BUCKET"
+bucket_name = "khaispace-shop-digital-preview"
+
+[env.preview.vars]
+SITE_BASE_URL = "https://feat-shop-fasa1.<PAGES_PROJECT>.pages.dev"   # branch alias of feat/shop-fasa1
+PAYMENT_PROVIDER = "billplz"
+BILLPLZ_BASE_URL = "https://www.billplz-sandbox.com/api/v3"
+
+# --- Production (main -> khaispace.com)
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "khaispace-shop"
+database_id = "<PRODUCTION_D1_DATABASE_ID>"  # from: wrangler d1 create khaispace-shop (ID is not a secret)
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "UPLOADS_BUCKET"
+bucket_name = "khaispace-shop-uploads"
+
+[[env.production.r2_buckets]]
+binding = "DIGITAL_ASSETS_BUCKET"
+bucket_name = "khaispace-shop-digital"
+
+[env.production.vars]
+SITE_BASE_URL = "https://khaispace.com"
+PAYMENT_PROVIDER = "billplz"
+BILLPLZ_BASE_URL = "https://www.billplz-sandbox.com/api/v3"   # switch to https://www.billplz.com/api/v3 only at launch (Khai gate)

@@ -51,3 +51,13 @@ apps/**/.env*
 # Private local-only archives (never commit or publish)
 apps/hub/private/
 
+# cloudflare (wrangler local state, local secrets, local D1 files)
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+

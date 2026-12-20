@@ -1,0 +1,4 @@
+# Salin ke .dev.vars untuk `npm run pages:dev`. Jangan commit .dev.vars.
+BILLPLZ_COLLECTION_ID=
+BILLPLZ_API_KEY=
+BILLPLZ_SIGNATURE_KEY=
