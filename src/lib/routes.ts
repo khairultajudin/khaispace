@@ -10,8 +10,12 @@ export const BIJAKLOKA_COMPLIANCE_ROUTES = [
 export type BijaklokaComplianceRoute =
   (typeof BIJAKLOKA_COMPLIANCE_ROUTES)[number];
 
+/** Shop (Fasa 1). Only /shop is indexable; /checkout and /order-status are noindex. */
+export const SHOP_ROUTES = ["/shop"] as const;
+
 export const SITEMAP_ROUTES = [
   ...ACTIVE_ROUTES,
+  ...SHOP_ROUTES,
   ...BIJAKLOKA_COMPLIANCE_ROUTES,
 ] as const;
 

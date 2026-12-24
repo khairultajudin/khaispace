@@ -16,6 +16,14 @@
   --accent-whatsapp: #166534;
   --whatsapp-hover: #14532d;
   --ink-error: #b91c1c;
+
+  /* Kedai (shop) palette: Biru-Sian */
+  --shop-primary: #007daa;
+  --shop-primary-dark: #00607f;
+  --shop-secondary: #00a4db;
+  --shop-bg: #f7f9fa;
+  --shop-text: #1e293b;
+  --shop-accent: #ff7f50;
 }
 
 @theme inline {
@@ -35,6 +43,15 @@
   --color-whatsapp-hover: var(--whatsapp-hover);
   --color-error: var(--ink-error);
 
+  --color-shop: var(--shop-primary);
+  --color-shop-dark: var(--shop-primary-dark);
+  --color-shop-secondary: var(--shop-secondary);
+  --color-shop-bg: var(--shop-bg);
+  --color-shop-text: var(--shop-text);
+  --color-accent: var(--shop-accent);
+
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
@@ -53,6 +70,10 @@ body {
 
 p {
   text-wrap: pretty;
+}
+
+.shop-theme :focus-visible {
+  outline-color: var(--shop-primary);
 }
 
 :focus-visible {

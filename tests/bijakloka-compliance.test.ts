@@ -291,6 +291,7 @@ test("BijakLoka routes are registered in sitemap and compliance pages exist with
     "/",
     "/about",
     "/start-a-project",
+    "/shop",
     "/bijakloka/privacy",
     "/bijakloka/delete-account",
   ]);
