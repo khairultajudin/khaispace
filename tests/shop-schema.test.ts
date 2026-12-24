@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 
@@ -125,4 +125,14 @@ test("download grant: 72 h window, count capped", () => {
     () => db.prepare("UPDATE download_grants SET download_count = 6 WHERE id = ?").run(UUID(30)),
     /CHECK/,
   );
+});
+
+test("no LIKE/GLOB pattern in the migrations exceeds the D1 limit of 50 bytes", () => {
+  // Cloudflare D1 rejects longer patterns at INSERT time ("LIKE or GLOB pattern too complex"), node:sqlite does not.
+  for (const file of readdirSync(new URL("../migrations/", import.meta.url))) {
+    const sql = readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8");
+    for (const m of sql.matchAll(/(?:GLOB|LIKE)\s+'((?:[^']|'')*)'/g)) {
+      assert.ok(Buffer.byteLength(m[1]!) <= 50, `${file}: pattern too long for D1 (${Buffer.byteLength(m[1]!)} bytes): ${m[1]}`);
+    }
+  }
 });

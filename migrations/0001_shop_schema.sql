@@ -26,7 +26,7 @@ CREATE INDEX idx_products_active_category ON products (is_active, category, sort
 -- 2. Orders: cart checkout (1..N order_items) or quote request (0 order_items)
 CREATE TABLE orders (
   id                TEXT    PRIMARY KEY CHECK (length(id) = 36),
-  order_number      TEXT    NOT NULL UNIQUE CHECK (order_number GLOB 'KS-[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z]'),
+  order_number      TEXT    NOT NULL UNIQUE CHECK (order_number GLOB 'KS-[0-9][0-9][0-9][0-9][0-9][0-9]-*' AND length(order_number) = 16 AND substr(order_number, 11) NOT GLOB '*[^0-9A-Z]*'),
   status_token_hash TEXT    NOT NULL UNIQUE CHECK (length(status_token_hash) = 64 AND status_token_hash NOT GLOB '*[^0-9a-f]*'),
   order_type        TEXT    NOT NULL CHECK (order_type IN ('cart', 'custom_print', 'custom_design', 'service_quote')),
   product_id        TEXT    REFERENCES products (id) ON DELETE RESTRICT,
