@@ -6,7 +6,7 @@ Jika dokumen lama (palet warna lama, item tanpa gambar, muat naik fail 3D, notif
 
 ## 1. Keputusan pelaksanaan (diluluskan Khai, 2026-12-24)
 
-1. **Foto produk disajikan secara statik** dari `public/products/` (laluan awam `/products/<fail>.jpg`). Ini lulus CSP `img-src 'self'` tanpa pindaan CSP dan tanpa domain awam R2. Skrip muat naik ke R2 dikekalkan sebagai salinan sandaran sahaja.
+1. **Foto produk disajikan secara statik** dari `public/images/products/` (laluan awam `/images/products/<fail>.jpg`). Laluan `/images/products/*` dipilih kerana CHECK `products.image_path` Tiket 1 hanya menerima awalan itu, dan `_headers` sudah menetapkan cache untuk `/images/*`. Ini lulus CSP `img-src 'self'` tanpa pindaan CSP dan tanpa domain awam R2. Skrip muat naik ke R2 dikekalkan sebagai salinan sandaran sahaja.
 2. **Nama sedia ada Tiket 1 dan 2 dikekalkan.** Brief menggunakan nama umum; nama sebenar dalam kod ialah yang berikut dan inilah rujukan rasmi.
 
 | Perkara | Nama dalam Brief | Nama rasmi dalam kod |
@@ -26,7 +26,7 @@ Jika dokumen lama (palet warna lama, item tanpa gambar, muat naik fail 3D, notif
 | Sandbox / produksi Billplz | `BILLPLZ_ENV=sandbox` | `BILLPLZ_BASE_URL` (sandbox: `https://www.billplz-sandbox.com/api/v3`); tiada `BILLPLZ_ENV` |
 | URL pulangan selepas bayar | `/order/[id]` | `/order-status?order=<order_number>&t=<status_token>` (eksport statik tidak menyokong ID dinamik) |
 
-Persamaan: `amount_sen = subtotal_sen + shipping_sen - shipping_discount_sen` (diskaun pos sentiasa 0 dalam Fasa 1).
+Persamaan: `amount_sen = subtotal_sen + shipping_sen`. `shipping_sen` ialah pos yang dikenakan selepas diskaun; `shipping_discount_sen` hanya merekod diskaun yang diberi (sentiasa 0 dalam Fasa 1). CHECK Tiket 1 kekal sah tanpa membina semula jadual.
 
 ## 2. Seni bina
 
@@ -53,7 +53,8 @@ Sifar istilah "Kedai Karya" atau "Cytron" pada teks UI awam.
 
 - `SKU07`: tiada checkout Billplz dan tiada muat naik fail dalam Fasa 1. CTA membuka `https://wa.me/60187604289` dengan mesej pra-isi.
 - Dikeluarkan daripada Fasa 1: Tandatangan 3D Custom dan Mini Sumo Robot Chassis (ditangguh).
-- `SKU01` dan `SKU02` menerima teks custom; `SKU01` juga pilihan gaya dan warna.
+- `SKU01` dan `SKU02` menerima teks custom (`custom_text_max`: 30 dan 60 aksara; had cadangan, boleh diubah dalam `seeds/catalog.sql`). `SKU01` mempunyai pilihan gaya (Wedge, Slide). **Pilihan warna `SKU01` belum diseed:** brief menyebut warna tetapi tidak menyenaraikannya; menunggu Khai.
+- `SKU07`: `base_price_sen = 50` bermaksud 50 sen per gram, bukan harga troli.
 
 ## 5. Pos, pembayaran dan notifikasi
 
@@ -67,8 +68,8 @@ Sifar istilah "Kedai Karya" atau "Cytron" pada teks UI awam.
 | :--- | :--- | :--- |
 | 1 | Skema D1 dan konfigurasi R2 | Selesai (`ee85f96`) |
 | 2 | `PaymentAdapter` Billplz | Selesai (`dc9f917`) |
-| 3 | Seeding D1 dan aset foto | Dalam kerja |
-| 4 | API katalog `GET /api/products`, `GET /api/products/:id` | Dalam kerja |
+| 3 | Seeding D1 dan aset foto | Selesai |
+| 4 | API katalog `GET /api/products`, `GET /api/products/:id` | Selesai |
 | 5 | `POST /api/checkout` | Belum bermula |
 | 6 | `POST /api/webhooks/billplz`, `GET /api/orders/:id` | Belum bermula |
 | 7 | UI kedai, troli, pemilih pos, halaman pengesahan | Belum bermula |
@@ -77,3 +78,11 @@ Sifar istilah "Kedai Karya" atau "Cytron" pada teks UI awam.
 ## 7. Peraturan dokumen
 
 `STATUS.md` dan `CHANGELOG.md` dikemas kini setiap kali satu tiket selesai.
+
+## 8. Data dan API katalog (Tiket 3 dan 4)
+
+- Migrasi `migrations/0002_shop_fasa1.sql` (tambahan sahaja): `products.pricing_mode`, `products.images_json`, `products.custom_text_max`, `order_items.custom_text`, `orders.shipping_region`, `orders.shipping_discount_sen`.
+- Seed `seeds/catalog.sql` (idempoten, `ON CONFLICT DO UPDATE`): `npm run db:migrate:local` kemudian `npm run db:seed:local`. Untuk Preview/Produksi: `wrangler d1 execute DB --remote --env <env> --file seeds/catalog.sql` (selepas ID D1 sebenar diisi dalam `wrangler.toml`).
+- Salinan foto ke R2: `npm run r2:upload-photos` (tempatan) atau `node scripts/upload-product-photos.mjs --bucket <nama> --remote`. Kunci: `public/products/<fail>`. Kedai tidak membaca R2 dalam Fasa 1.
+- `GET /api/products` memulangkan `{ products: [...] }` (aktif sahaja, mengikut `sort_order`). `GET /api/products/:id` menerima id atau SKU dalam apa-apa huruf (`SKU01`) dan memulangkan `{ product }`, atau 404 jika tiada/tidak aktif.
+- Medan produk: `id`, `sku`, `slug`, `name{ms,en}`, `category`, `fulfillmentType`, `pricing{mode,amountSen,unit,currency}`, `image`, `images`, `options`, `customTextMax`, `checkout`, `cta`. Harga hanya dari D1. `SKU07` mempunyai `checkout: false` dan `cta` WhatsApp (`urlMs`, `urlEn`).

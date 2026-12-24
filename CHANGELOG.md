@@ -3,6 +3,8 @@
 Format: tarikh, tiket, perubahan. Terbaharu di atas.
 
 ## 2026-12-24
+- feat(shop): Tiket 3, migrasi `0002_shop_fasa1.sql`, seed `seeds/catalog.sql` (4 produk fizikal + SKU07), 5 foto studio di `public/images/products/`, skrip salinan R2.
+- feat(shop): Tiket 4, `GET /api/products` dan `GET /api/products/:id`; ujian `tests/shop-catalog.test.ts` (53/53 ujian lulus).
 - docs: tambah `docs/SHOP_FASA1.md` (rujukan rasmi Kedai Fasa 1), `STATUS.md` dan `CHANGELOG.md`; selaraskan keputusan Handoff Brief dengan nama sedia ada Tiket 1 dan 2.
 
 ## Tiket 2 (`dc9f917`)
