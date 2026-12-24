@@ -73,7 +73,7 @@ Sifar istilah "Kedai Karya" atau "Cytron" pada teks UI awam.
 | 5 | `POST /api/checkout` | Selesai (`92dfc15`) |
 | 6 | `POST /api/webhooks/billplz`, `GET /api/orders/:orderNumber` | Selesai (`92dfc15`) |
 | 7 | UI kedai, troli, pemilih pos, halaman pengesahan | Selesai (`a169d6e`) |
-| 8 | Ujian E2E Billplz Sandbox dan semakan kualiti | Belum bermula |
+| 8 | Ujian E2E Billplz Sandbox dan semakan kualiti | Belum bermula (menunggu kunci Billplz Sandbox) |
 
 ## 7. Peraturan dokumen
 
@@ -105,3 +105,20 @@ Sifar istilah "Kedai Karya" atau "Cytron" pada teks UI awam.
 - Bahasa ikut suis EN/BM sedia ada (lalai laman kekal EN). Teks kedai dalam `src/i18n/dictionaries/shop.ts`.
 - Palet Biru-Sian sebagai token Tailwind (`shop`, `shop-dark`, `shop-bg`, `shop-text`, `accent`); fon Plus Jakarta Sans dihoskan sendiri melalui `next/font`. Logo asal KhaiSpace digunakan semula.
 - Diketahui, sedia ada sebelum Tiket 7: pelayar meminta `/<laluan>/__next.<laluan>.__PAGE__.txt` (prefetch RSC) dan mendapat 404 pada `wrangler pages dev` untuk semua laluan termasuk `/about`; navigasi tetap berfungsi. Perlu disemak pada Preview Linux.
+
+## 11. Persediaan Tiket 8 (Preview)
+
+- **Pangkalan data:** D1 Preview `khaispace-shop-preview` sudah dimigrasi (0001, 0002) dan di-seed. D1 Produksi `khaispace-shop` dicipta sahaja; migrasi dan seed hanya pada gerbang deploy dengan kebenaran Khai. ID D1 bukan rahsia dan ada dalam `wrangler.toml`.
+- **R2:** binding R2 env Preview dikomen keluar dalam `wrangler.toml` kerana R2 belum diaktifkan pada akaun (ralat 10042) dan Pages mengesahkan binding semasa deploy. Untuk memasang semula: aktifkan R2, cipta bucket `khaispace-shop-uploads-preview` dan `khaispace-shop-digital-preview`, nyahkomen dua blok itu, kemudian `node scripts/upload-product-photos.mjs --bucket <nama> --remote`. `/api/health` melaporkan `db` dan `r2` berasingan.
+- **Rahsia Preview** (Pages > Settings > Variables and Secrets > Preview; jangan commit dan jangan hantar dalam chat): `BILLPLZ_API_KEY`, `BILLPLZ_COLLECTION_ID`, `BILLPLZ_SIGNATURE_KEY`. `PAYMENT_PROVIDER=billplz`, `BILLPLZ_BASE_URL` (sandbox) dan `SITE_BASE_URL` sudah ada dalam `wrangler.toml`.
+- **Senarai semak E2E (Billplz Sandbox):**
+  1. `/shop`: tambah SKU01 (pilih gaya, warna tapak dan teks, teks custom) dan satu SKU lain; semak jumlah dan pos (RM8 Semenanjung, RM15 Sabah/Sarawak).
+  2. `/checkout`: hantar borang; pastikan dialihkan ke `billplz-sandbox.com` dan nombor pesanan `KS-YYMMDD-XXXXXX` terhasil.
+  3. Bayar dengan akaun FPX Sandbox; semak halaman `/order-status` bertukar kepada Dibayar tanpa muat semula manual.
+  4. Semak webhook: satu rekod `payment_events`, status `paid`; ulang panggilan balik yang sama tidak menggandakan rekod.
+  5. Bayaran gagal atau dibatalkan: status `failed`, boleh jadi `paid` jika bayaran berjaya kemudian.
+  6. Tandatangan webhook salah: 401 dan rekod `signature_rejected`.
+  7. E-mel `paid` automatik Billplz diterima pelanggan.
+  8. SKU07: CTA WhatsApp sahaja, tiada checkout.
+  9. Telefon 360 dan 390 px, EN dan BM; tiada teks "Kedai Karya" atau "Cytron".
+  10. `/bijakloka/privacy` dan `/bijakloka/delete-account` masih 200.
