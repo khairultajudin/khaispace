@@ -13,7 +13,9 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:tables:local": "wrangler d1 execute DB --local --command \"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\"",
     "db:reset:local": "node -e \"require('node:fs').rmSync('.wrangler/state/v3/d1',{recursive:true,force:true})\"",
-    "pages:dev": "wrangler pages dev"
+    "pages:dev": "wrangler pages dev",
+    "db:seed:local": "wrangler d1 execute DB --local --file seeds/catalog.sql",
+    "r2:upload-photos": "node scripts/upload-product-photos.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",
