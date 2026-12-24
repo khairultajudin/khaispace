@@ -1,0 +1,79 @@
+# Kedai Fasa 1: rujukan rasmi (`khaispace.com`)
+
+Dokumen ini ialah rujukan rasmi untuk Kedai Fasa 1 pada branch `feat/shop-fasa1`.
+Sumber: **Handoff Brief Kedai Fasa 1 (Tiket 3 hingga 8)**, dimuktamadkan oleh Khai pada 2026-12-24.
+Jika dokumen lama (palet warna lama, item tanpa gambar, muat naik fail 3D, notifikasi WhatsApp) bercanggah dengan dokumen ini, dokumen ini yang menang.
+
+## 1. Keputusan pelaksanaan (diluluskan Khai, 2026-12-24)
+
+1. **Foto produk disajikan secara statik** dari `public/products/` (laluan awam `/products/<fail>.jpg`). Ini lulus CSP `img-src 'self'` tanpa pindaan CSP dan tanpa domain awam R2. Skrip muat naik ke R2 dikekalkan sebagai salinan sandaran sahaja.
+2. **Nama sedia ada Tiket 1 dan 2 dikekalkan.** Brief menggunakan nama umum; nama sebenar dalam kod ialah yang berikut dan inilah rujukan rasmi.
+
+| Perkara | Nama dalam Brief | Nama rasmi dalam kod |
+| :--- | :--- | :--- |
+| Binding D1 | `DB` | `DB` |
+| Binding R2 (muat naik pelanggan, peribadi) | `ASSETS` | `UPLOADS_BUCKET` (tidak digunakan dalam Fasa 1) |
+| Binding R2 (aset digital, peribadi) | `ASSETS` | `DIGITAL_ASSETS_BUCKET` (tidak digunakan dalam Fasa 1) |
+| Salinan foto produk di R2 | `public/products/` | kunci objek `public/products/<fail>` dalam `UPLOADS_BUCKET`, salinan sandaran sahaja |
+| Jadual audit webhook | `payment_webhooks` | `payment_events` (idempoten melalui `event_key` UNIQUE) |
+| Lajur status pesanan | `status` (`pending`, `paid`, `failed`) | `payment_status` (`pending_payment`, `paid`, `failed`, `cancelled`, `awaiting_quote`) |
+| Jumlah akhir | `total_sen` | `amount_sen` |
+| Subtotal / pos | `subtotal_sen`, `shipping_sen` | `subtotal_sen`, `shipping_sen` |
+| Diskaun pos | `shipping_discount_sen` | `shipping_discount_sen` (ditambah dalam migrasi 0002) |
+| Teks custom | `order_items.custom_text` | `order_items.custom_text` (ditambah dalam migrasi 0002) |
+| Mod harga produk | `fixed` / `per_gram_quote` | `products.pricing_mode` (ditambah dalam migrasi 0002) |
+| Kunci tandatangan Billplz | `BILLPLZ_X_SIGNATURE_KEY` | `BILLPLZ_SIGNATURE_KEY` |
+| Sandbox / produksi Billplz | `BILLPLZ_ENV=sandbox` | `BILLPLZ_BASE_URL` (sandbox: `https://www.billplz-sandbox.com/api/v3`); tiada `BILLPLZ_ENV` |
+| URL pulangan selepas bayar | `/order/[id]` | `/order-status?order=<order_number>&t=<status_token>` (eksport statik tidak menyokong ID dinamik) |
+
+Persamaan: `amount_sen = subtotal_sen + shipping_sen - shipping_discount_sen` (diskaun pos sentiasa 0 dalam Fasa 1).
+
+## 2. Seni bina
+
+Next.js `16.5.1` (`output: "export"`) di Cloudflare Pages, Cloudflare Pages Functions (`functions/api/*`), Cloudflare D1 (`DB`), Cloudflare R2 dan Billplz di belakang `PaymentAdapter`.
+
+Kekal utuh: `/bijakloka/privacy`, `/bijakloka/delete-account`, `public/_redirects`, `public/_headers`, `apps/hub/`, `supabase/`.
+Sifar istilah "Kedai Karya" atau "Cytron" pada teks UI awam.
+
+## 3. Identiti visual
+
+- Logo asal sahaja (`assets/logo/`): navbar `khaispace-wordmark-header.png`; ikon `favicon.ico`, `khaispace-mark.svg`, `khaispace-apple-touch-icon.png`.
+- Palet: Primary `#007DAA`, Secondary `#00A4DB`, Background `#F7F9FA`, Text `#1E293B`, Accent/CTA `#FF7F50`.
+- Tipografi: `Plus Jakarta Sans` (tajuk), `Inter` (isi), `JetBrains Mono` (harga, SKU, kod pesanan).
+
+## 4. Katalog Fasa 1
+
+| SKU | Produk | `fulfillment_type` | `pricing_mode` | Harga | Foto |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `SKU01` | Papan Tanda Nama Meja 3D Custom | `physical` | `fixed` | RM25 (2500 sen) | `papan-nama-meja-wedge-studio.jpg`, `papan-nama-meja-slide-studio.jpg` |
+| `SKU02` | Plak Cenderahati 3D Custom | `physical` | `fixed` | RM39 (3900 sen) | `plak-cenderahati-3d-studio.jpg` |
+| `SKU04` | 3D Toolset Kit (Tools Holder) | `physical` | `fixed` | RM35 (3500 sen) | `tools-holder-3d-studio.jpg` |
+| `SKU05` | Angle Adjustment Phone Holder 3D | `physical` | `fixed` | RM22 (2200 sen) | `angle-adjustment-phone-holder-studio.jpg` |
+| `SKU07` | Servis Cetakan & Rekaan 3D Khas | `service` | `per_gram_quote` | bermula RM0.50/g | tiada foto |
+
+- `SKU07`: tiada checkout Billplz dan tiada muat naik fail dalam Fasa 1. CTA membuka `https://wa.me/60187604289` dengan mesej pra-isi.
+- Dikeluarkan daripada Fasa 1: Tandatangan 3D Custom dan Mini Sumo Robot Chassis (ditangguh).
+- `SKU01` dan `SKU02` menerima teks custom; `SKU01` juga pilihan gaya dan warna.
+
+## 5. Pos, pembayaran dan notifikasi
+
+- Pos tetap: `peninsular` (J&T) RM8 (800 sen); `east_malaysia` (Pos Laju) RM15 (1500 sen). Dikira dalam `calculateShippingSen(items, region)`.
+- Billplz Sandbox dahulu. Secrets: `BILLPLZ_API_KEY`, `BILLPLZ_COLLECTION_ID`, `BILLPLZ_SIGNATURE_KEY`. Jangan hardcode; guna `.dev.vars` (tempatan) dan `wrangler secret put` / Pages Secrets (Cloudflare).
+- Notifikasi pesanan `paid` ialah e-mel automatik Billplz sahaja. Tiada API WhatsApp (Fonnte, Meta Cloud API, Wablas) dalam Fasa 1; ditangguh ke Fasa 2.
+
+## 6. Tiket (penomboran baharu, menggantikan jadual lama dalam ROADMAP)
+
+| Tiket | Skop | Status |
+| :--- | :--- | :--- |
+| 1 | Skema D1 dan konfigurasi R2 | Selesai (`ee85f96`) |
+| 2 | `PaymentAdapter` Billplz | Selesai (`dc9f917`) |
+| 3 | Seeding D1 dan aset foto | Dalam kerja |
+| 4 | API katalog `GET /api/products`, `GET /api/products/:id` | Dalam kerja |
+| 5 | `POST /api/checkout` | Belum bermula |
+| 6 | `POST /api/webhooks/billplz`, `GET /api/orders/:id` | Belum bermula |
+| 7 | UI kedai, troli, pemilih pos, halaman pengesahan | Belum bermula |
+| 8 | Ujian E2E Billplz Sandbox dan semakan kualiti | Belum bermula |
+
+## 7. Peraturan dokumen
+
+`STATUS.md` dan `CHANGELOG.md` dikemas kini setiap kali satu tiket selesai.
