@@ -70,9 +70,9 @@ Sifar istilah "Kedai Karya" atau "Cytron" pada teks UI awam.
 | 2 | `PaymentAdapter` Billplz | Selesai (`dc9f917`) |
 | 3 | Seeding D1 dan aset foto | Selesai |
 | 4 | API katalog `GET /api/products`, `GET /api/products/:id` | Selesai |
-| 5 | `POST /api/checkout` | Belum bermula |
-| 6 | `POST /api/webhooks/billplz`, `GET /api/orders/:id` | Belum bermula |
-| 7 | UI kedai, troli, pemilih pos, halaman pengesahan | Belum bermula |
+| 5 | `POST /api/checkout` | Selesai (`92dfc15`) |
+| 6 | `POST /api/webhooks/billplz`, `GET /api/orders/:orderNumber` | Selesai (`92dfc15`) |
+| 7 | UI kedai, troli, pemilih pos, halaman pengesahan | Selesai (`a169d6e`) |
 | 8 | Ujian E2E Billplz Sandbox dan semakan kualiti | Belum bermula |
 
 ## 7. Peraturan dokumen
@@ -86,3 +86,22 @@ Sifar istilah "Kedai Karya" atau "Cytron" pada teks UI awam.
 - Salinan foto ke R2: `npm run r2:upload-photos` (tempatan) atau `node scripts/upload-product-photos.mjs --bucket <nama> --remote`. Kunci: `public/products/<fail>`. Kedai tidak membaca R2 dalam Fasa 1.
 - `GET /api/products` memulangkan `{ products: [...] }` (aktif sahaja, mengikut `sort_order`). `GET /api/products/:id` menerima id atau SKU dalam apa-apa huruf (`SKU01`) dan memulangkan `{ product }`, atau 404 jika tiada/tidak aktif.
 - Medan produk: `id`, `sku`, `slug`, `name{ms,en}`, `category`, `fulfillmentType`, `pricing{mode,amountSen,unit,currency}`, `image`, `images`, `options`, `customTextMax`, `checkout`, `cta`. Harga hanya dari D1. `SKU07` mempunyai `checkout: false` dan `cta` WhatsApp (`urlMs`, `urlEn`).
+
+## 9. Checkout, webhook dan status pesanan (Tiket 5 dan 6)
+
+- **Warna SKU01** (disahkan Khai 2026-12-24): tiga kumpulan pilihan: `style` (wedge/slide), `base_colour` dan `text_colour`, masing-masing 7 warna: Hitam, Putih, Kuning, Biru, Merah, Hijau, Coklat. Warna tapak dan teks yang sama ditolak (`colour_clash`).
+- `POST /api/checkout` (JSON, maks 32 KB, `Origin` mesti sama dengan laman): badan `{ locale, customer{name,email,phone}, shippingRegion, shippingAddress, items[{productId,quantity,options,customText}] }`. Klien tidak pernah menghantar harga; semua harga dari D1. Maks 20 baris dan 20 unit setiap baris. Jawapan 201: `{ orderNumber, statusToken, statusUrl, billplz_url, subtotalSen, shippingSen, amountSen }` (+ `mock: true` dalam mod tempatan). Ralat: 400 `validation_failed` dengan `issues[{field,code}]`, 403 origin, 413, 415, 502 `payment_unavailable`, 503 `payment_not_configured` atau `service_unavailable`.
+- `amount_sen = subtotal_sen + shipping_sen`. Pos tetap sekali setiap pesanan (0 jika tiada barang fizikal). `shipping_discount_sen` ialah rekod sahaja (0 dalam Fasa 1).
+- Token status (32 bait, base64url) dipaparkan sekali sahaja; hanya SHA-256 disimpan dalam `orders.status_token_hash`. Nombor pesanan: `KS-YYMMDD-XXXXXX`.
+- `POST /api/webhooks/billplz`: tandatangan HMAC-SHA256 (`BILLPLZ_SIGNATURE_KEY`) disahkan; tandatangan salah = 401 + rekod `signature_rejected`. Idempoten melalui `payment_events.event_key` UNIQUE; kemas kini status dan rekod peristiwa dalam satu `db.batch`. Jumlah tidak sepadan = `amount_mismatch` + `needs_review`, pesanan tidak ditanda dibayar. `paid` tidak pernah ditimpa; `failed` boleh jadi `paid`.
+- `GET /api/orders/:orderNumber?t=<token>`: tiada data peribadi dipulangkan; nombor atau token salah = 404 yang sama. `Cache-Control: no-store`.
+- **Mod mock (tempatan sahaja):** `PAYMENT_PROVIDER=mock` hanya diterima jika `SITE_BASE_URL` ialah `http://localhost…`; di tempat lain ia dilontar sebagai ralat. Salin `.dev.vars.example` ke `.dev.vars`. Untuk mensimulasi bayaran: `node scripts/simulate-billplz-callback.mjs <billId> <amountSen> [paid|failed]`.
+- **Had D1:** corak `LIKE`/`GLOB` dalam migrasi tidak boleh melebihi 50 bait (`node:sqlite` tidak menguatkuasakannya, D1 menguatkuasakannya semasa INSERT). Ujian `tests/shop-schema.test.ts` menjaga ini. CHECK `orders.order_number` dipendekkan dalam `0001` (belum pernah digunakan pada D1 jauh).
+
+## 10. UI kedai (Tiket 7)
+
+- Laluan: `/shop` (dalam sitemap), `/checkout` dan `/order-status` (noindex). Halaman status membaca `?order=&t=`, memulakan polling setiap 4 saat sehingga 10 minit selagi `pending_payment`, dan menggunakan `referrer: no-referrer`. Eksport statik tidak menyokong `/order/[id]` dinamik, jadi parameter query digunakan.
+- Troli disimpan dalam `localStorage` (`khaispace:cart:v1`): hanya pilihan, bukan harga. Pengalihan ke Billplz hanya jika URL ialah `https` pada hos `billplz.com` atau `billplz-sandbox.com`.
+- Bahasa ikut suis EN/BM sedia ada (lalai laman kekal EN). Teks kedai dalam `src/i18n/dictionaries/shop.ts`.
+- Palet Biru-Sian sebagai token Tailwind (`shop`, `shop-dark`, `shop-bg`, `shop-text`, `accent`); fon Plus Jakarta Sans dihoskan sendiri melalui `next/font`. Logo asal KhaiSpace digunakan semula.
+- Diketahui, sedia ada sebelum Tiket 7: pelayar meminta `/<laluan>/__next.<laluan>.__PAGE__.txt` (prefetch RSC) dan mendapat 404 pada `wrangler pages dev` untuk semua laluan termasuk `/about`; navigasi tetap berfungsi. Perlu disemak pada Preview Linux.
