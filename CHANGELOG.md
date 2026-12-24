@@ -3,6 +3,7 @@
 Format: tarikh, tiket, perubahan. Terbaharu di atas.
 
 ## 2026-12-24
+- fix(shop): `/checkout` melimpah 29 px ke kanan pada telefon 360 px (kolum grid tanpa `min-w-0`); kini `minmax(0,1fr)`, baris kuantiti `flex-wrap`. Disahkan 0 limpahan pada 360 dan 390 px (`/`, `/shop`, `/checkout`, `/order-status`).
 - feat(shop): Tiket 5 dan 6, `POST /api/checkout`, `POST /api/webhooks/billplz`, `GET /api/orders/:orderNumber`, penyesuai mock tempatan, warna SKU01 (7 warna), `scripts/simulate-billplz-callback.mjs` (`92dfc15`).
 - fix(db): CHECK `orders.order_number` dipendekkan kerana D1 menolak corak GLOB melebihi 50 bait (`14ee888`).
 - feat(shop): Tiket 7, halaman `/shop`, `/checkout`, `/order-status`, troli, EN/BM (`a169d6e`). 75/75 ujian lulus.

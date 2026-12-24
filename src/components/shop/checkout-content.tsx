@@ -143,8 +143,8 @@ export function CheckoutContent() {
             </Link>
           </div>
         ) : (
-          <form onSubmit={onSubmit} noValidate className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-            <div>
+          <form onSubmit={onSubmit} noValidate className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
               <section aria-labelledby="co-items" className="rounded-2xl border border-slate-200 bg-white p-5">
                 <h2 id="co-items" className="font-display text-lg font-bold">{copy.checkout.yourOrder}</h2>
                 <ul className="mt-4 divide-y divide-slate-200">
@@ -172,7 +172,7 @@ export function CheckoutContent() {
                             {line.customText ? <li>&ldquo;{line.customText}&rdquo;</li> : null}
                           </ul>
                           {!valid && products !== null ? <p role="alert" className="mt-1 text-sm font-medium text-error">{copy.checkout.unavailableLine}</p> : null}
-                          <div className="mt-2 flex items-center gap-3">
+                          <div className="mt-2 flex flex-wrap items-center gap-3">
                             <label className="text-sm" htmlFor={`q-${line.key}`}>{copy.checkout.qty}</label>
                             <input
                               id={`q-${line.key}`}
@@ -189,7 +189,7 @@ export function CheckoutContent() {
                           </div>
                         </div>
                         {valid && product?.pricing.amountSen != null ? (
-                          <p className="font-mono text-sm font-medium">{formatRM(product.pricing.amountSen * line.quantity)}</p>
+                          <p className="shrink-0 font-mono text-sm font-medium">{formatRM(product.pricing.amountSen * line.quantity)}</p>
                         ) : null}
                       </li>
                     );
