@@ -1,4 +1,9 @@
 # Salin ke .dev.vars untuk `npm run pages:dev`. Jangan commit .dev.vars.
+# Tanpa kunci Billplz: guna penyedia tiruan (hanya berjalan pada http://localhost).
+PAYMENT_PROVIDER=mock
+BILLPLZ_SIGNATURE_KEY=local-mock-signature-key
+
+# Billplz Sandbox: tukar PAYMENT_PROVIDER=billplz dan isi tiga nilai ini.
 BILLPLZ_COLLECTION_ID=
 BILLPLZ_API_KEY=
-BILLPLZ_SIGNATURE_KEY=
+# BILLPLZ_SIGNATURE_KEY ialah X Signature Key daripada papan pemuka Billplz.

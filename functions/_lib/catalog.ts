@@ -33,7 +33,7 @@ export interface ProductOptionGroup {
   key: string;
   labelMs: string;
   labelEn: string;
-  options: { value: string; labelMs: string; labelEn: string }[];
+  options: { value: string; labelMs: string; labelEn: string; swatch: string | null }[];
 }
 
 export interface ProductDto {
@@ -90,6 +90,7 @@ function optionGroups(row: ProductRow): ProductOptionGroup[] {
         value: opt.value,
         labelMs: typeof opt.label_ms === "string" ? opt.label_ms : opt.value,
         labelEn: typeof opt.label_en === "string" ? opt.label_en : opt.value,
+        swatch: typeof opt.swatch === "string" && /^#[0-9A-Fa-f]{6}$/.test(opt.swatch) ? opt.swatch : null,
       }];
     });
     groups.push({

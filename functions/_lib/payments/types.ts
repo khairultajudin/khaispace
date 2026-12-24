@@ -59,6 +59,8 @@ export type VerifyCallbackResult =
 
 export interface PaymentAdapter {
   readonly provider: PaymentProviderId;
+  /** True only for the local-development stand-in; never set on a real provider. */
+  readonly mock?: boolean;
   createBill(input: CreateBillInput): Promise<CreateBillResult>;
   /** Verifies a server-to-server callback (or redirect query). Never throws on bad input; returns ok:false. */
   verifyCallback(request: Request): Promise<VerifyCallbackResult>;

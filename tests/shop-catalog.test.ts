@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 
 import {
@@ -10,28 +10,15 @@ import {
   productDetailResponse,
   productsListResponse,
   type CatalogDb,
-  type CatalogStatement,
 } from "../functions/_lib/catalog.ts";
+import { seededSqlite, wrapD1 } from "./helpers/d1.ts";
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
-// Minimal D1-shaped wrapper over node:sqlite so the real SQL runs in tests.
-function d1(db: DatabaseSync): CatalogDb {
-  const stmt = (sql: string, values: unknown[]): CatalogStatement => ({
-    bind: (...v) => stmt(sql, v),
-    all: async <T>() => ({ results: db.prepare(sql).all(...(values as never[])) as T[] }),
-    first: async <T>() => ((db.prepare(sql).get(...(values as never[])) as T | undefined) ?? null),
-  });
-  return { prepare: (sql) => stmt(sql, []) };
-}
+const d1 = (db: DatabaseSync): CatalogDb => wrapD1(db);
 
 function seeded() {
-  const db = new DatabaseSync(":memory:");
-  db.exec("PRAGMA foreign_keys = ON;");
-  db.exec(read("migrations/0001_shop_schema.sql"));
-  db.exec(read("migrations/0002_shop_fasa1.sql"));
-  db.exec(read("seeds/catalog.sql"));
-  return db;
+  return seededSqlite();
 }
 
 test("migration 0002 adds the Fasa 1 columns", () => {

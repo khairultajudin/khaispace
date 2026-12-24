@@ -1,4 +1,5 @@
 import { BillplzAdapter } from "./billplz.ts";
+import { MockPaymentAdapter } from "./mock.ts";
 import {
   PaymentProviderError,
   type FetchLike,
@@ -6,6 +7,7 @@ import {
 } from "./types.ts";
 
 export { BillplzAdapter, type BillplzConfig } from "./billplz.ts";
+export { MockPaymentAdapter } from "./mock.ts";
 export {
   PaymentProviderError,
   type CallbackOutcome,
@@ -20,6 +22,7 @@ export {
 } from "./types.ts";
 
 export interface PaymentEnv {
+  SITE_BASE_URL?: string;
   PAYMENT_PROVIDER?: string;
   BILLPLZ_BASE_URL?: string;
   BILLPLZ_COLLECTION_ID?: string;
@@ -36,6 +39,14 @@ export function createPaymentAdapter(
   opts?: CreatePaymentAdapterOptions,
 ): PaymentAdapter {
   const provider = (env.PAYMENT_PROVIDER?.trim() || "billplz").toLowerCase();
+
+  if (provider === "mock") {
+    // Local development only: refuse anywhere but http://localhost so it can never run on a deployed site.
+    if (!/^http:\/\/localhost(:\d+)?(\/|$)/.test(env.SITE_BASE_URL?.trim() ?? "")) {
+      throw new PaymentProviderError("billplz", "The mock payment provider only runs on http://localhost");
+    }
+    return new MockPaymentAdapter(env.BILLPLZ_SIGNATURE_KEY);
+  }
 
   if (provider === "billplz") {
     const missing: string[] = [];
