@@ -2,8 +2,8 @@
 // Secrets are declared here as types only; their values live in Pages Secrets or .dev.vars.
 export interface Env {
   DB: D1Database;
-  UPLOADS_BUCKET: R2Bucket;
-  DIGITAL_ASSETS_BUCKET: R2Bucket;
+  UPLOADS_BUCKET?: R2Bucket; // optional: not bound on Preview until R2 is enabled
+  DIGITAL_ASSETS_BUCKET?: R2Bucket;
   SITE_BASE_URL: string;
   PAYMENT_PROVIDER: string;
   BILLPLZ_BASE_URL: string;

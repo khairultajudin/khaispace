@@ -33,13 +33,16 @@ database_name = "khaispace-shop-preview"
 database_id = "2a20f882-02cc-4317-a71a-320869ec775b"   # from: wrangler d1 create khaispace-shop-preview (ID is not a secret)
 migrations_dir = "migrations"
 
-[[env.preview.r2_buckets]]
-binding = "UPLOADS_BUCKET"
-bucket_name = "khaispace-shop-uploads-preview"
-
-[[env.preview.r2_buckets]]
-binding = "DIGITAL_ASSETS_BUCKET"
-bucket_name = "khaispace-shop-digital-preview"
+# R2 bindings for Preview are DISABLED until R2 is enabled on the Cloudflare account (wrangler error 10042).
+# Pages validates bindings at deploy time, so a missing bucket fails the whole Preview deploy.
+# Tiket 5-7 do not use R2. To re-enable: create the buckets, then uncomment the two blocks below.
+# [[env.preview.r2_buckets]]
+# binding = "UPLOADS_BUCKET"
+# bucket_name = "khaispace-shop-uploads-preview"
+#
+# [[env.preview.r2_buckets]]
+# binding = "DIGITAL_ASSETS_BUCKET"
+# bucket_name = "khaispace-shop-digital-preview"
 
 [env.preview.vars]
 SITE_BASE_URL = "https://feat-shop-fasa1.khaispace.pages.dev"   # branch alias of feat/shop-fasa1
