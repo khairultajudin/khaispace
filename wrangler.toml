@@ -1,6 +1,8 @@
 # Cloudflare Pages config for khaispace.com. NO SECRETS IN THIS FILE.
-# Secrets (BILLPLZ_API_KEY, BILLPLZ_SIGNATURE_KEY) go in Pages > Settings > Variables and Secrets
-# per environment, or in a local .dev.vars (git-ignored).
+# Secrets (BILLPLZ_API_KEY, BILLPLZ_COLLECTION_ID, BILLPLZ_SIGNATURE_KEY): the Pages dashboard writes to
+# Production only for this wrangler-managed project. Set Preview secrets with:
+#   wrangler pages secret put <NAME> --project-name khaispace --env preview
+# (or a local .dev.vars, git-ignored). Secrets apply to the next deployment.
 # Once this file exists, Pages treats it as the source of truth for bindings and plain vars.
 name = "khaispace"                    # MUST equal the Pages project name in the Cloudflare dashboard
 pages_build_output_dir = "out"
